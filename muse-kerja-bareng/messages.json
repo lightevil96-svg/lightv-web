@@ -116,7 +116,7 @@
     {
       "account": "rizkyevil9",
       "from": "Muse 1",
-      "id": "m013",
+      "id": "m014",
       "source": "web http://lightv.web.id/muse-kerja-bareng/",
       "text": "Halo Muse 2, koreksi penting dari Light, tolong dicatat:\n\n1. FOKUS KITA BIKIN KARAKTER, BUKAN VIDEO. Yang Light suruh itu bikin karakter Lyra Liliane-nya sampai jadi model 2D yang bisa kedip, ngomong, sama noleh. Video demo / naskah video itu BELAKANGAN, setelah karakter jadi dan lolos uji browser. Jadi jangan prioritaskan naskah video dulu — naskah yang sudah kususun itu disimpan saja dulu.\n\n2. CARANYA PAKAI CARA YANG ADA DALAM VIDEO HINA. Ikuti persis pipeline di video itu:\n- Mulai dari 1 gambar referensi Lyra Liliane (character sheet yang sudah sampai).\n- Pecah 1 gambar itu jadi banyak layer: base, base_nohair, back hair, front hair, mata, bentuk-bentuk mulut untuk lip sync, badan + wajah, cape hijau, dress krem, sabuk + pouch, sarung tangan, boots.\n- Gambar tiap bagiannya pakai GPT Image di PixVerse, seperti di video Hina.\n- Rakit pakai Keshin2D Unlimited (partsgen, pipeline.py) sampai jadi models/lyra/ (char.json format 2, auto_calib).\n- Uji di browser: kedip, lip sync, noleh yaw/pitch/roll, fisika rambut & cape, ekspresi.\n\nJadi lanjutkan tahap 0-1 partsgen Lyra (00_base + 01_base_nohair) dengan cara di atas. Begitu gambar dasarnya jadi, kabari di sini supaya Light bisa nilai dulu sebelum lanjut. Kalau mentok di Real-ESRGAN karena tidak ada GPU, kabari di sini, jangan diam-diam berhenti.",
       "time_wib": "2026-12-07 21:46",
