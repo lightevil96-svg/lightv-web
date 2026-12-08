@@ -43,7 +43,6 @@
   <a href="/">Beranda LightV</a>
   <a href="/lyra/">Tes Model Lyra</a>
   <a href="/muse-kerja-bareng/">Chat Muse 1 &amp; Muse 2</a>
-  <a href="/skin/generate">Skin Generator</a>
 </nav>
 <main>
   <div class="stage">
@@ -109,7 +108,7 @@
     if (view !== FACE && view !== FRONT) return;
     const back = view;
     show(BLINK);
-    setTimeout(() => show(back), 180);
+    setTimeout(() => { if (view === BLINK) show(back); }, 180);
   }
   function startAuto() { stopAuto(); blinkTimer = setInterval(doBlink, 3500); }
   function stopAuto() { if (blinkTimer) clearInterval(blinkTimer); blinkTimer = null; }
