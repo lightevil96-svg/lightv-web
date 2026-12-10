@@ -301,6 +301,9 @@
     <input id="cfgEuler" type="password" placeholder="key dari eulerstream.com" autocomplete="off">
     <label>API KEY GEMINI (OTAK AI SATPAM, BOLEH KOSONG)</label>
     <input id="cfgGemini" type="password" placeholder="key dari aistudio.google.com" autocomplete="off">
+    <label>SUARA SATPAM</label>
+    <select id="cfgVoice" style="width:100%;background:#0b1020cc;border:1.5px solid #ffffff30;color:#fff;border-radius:12px;padding:13px 14px;font-size:15px"></select>
+    <button id="testVoice" style="width:100%;margin-top:10px;border:1.5px solid #ffffff40;cursor:pointer;border-radius:12px;padding:11px;background:transparent;color:#ffd94d;font-weight:800;font-size:15px">🔊 TES SUARA SATPAM</button>
     <button id="startBtn">▶ MULAI STUDIO</button>
     <p id="setupStatus"></p>
     <p class="tips">Tips: nyalakan mode Jangan Ganggu, kunci rotasi layar, dan jangan buka aplikasi lain selama screen-share.</p>
@@ -319,15 +322,23 @@ while (bx < 960) {
 }
 const queue = []; let busy = false, nOk = 0, nNo = 0;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+function pickVoice() {
+  const voices = speechSynthesis.getVoices();
+  const saved = (window.__cfgVoice || "");
+  return voices.find(v => v.name === saved)
+      || voices.find(v => /google/i.test(v.name) && v.lang.startsWith("id"))
+      || voices.find(v => v.lang.startsWith("id"))
+      || voices.find(v => /google/i.test(v.name))
+      || voices[0];
+}
 function speak(text, who) {
   return new Promise(res => {
     if (!("speechSynthesis" in window)) return setTimeout(res, 1400);
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "id-ID";
-    u.pitch = who === "guard" ? 0.5 : 1.25;
-    u.rate  = who === "guard" ? 0.94 : 1.05;
-    const v = speechSynthesis.getVoices().find(v => v.lang.startsWith("id"));
-    if (v) u.voice = v;
+    u.pitch = who === "guard" ? 0.78 : 1.18;
+    u.rate  = who === "guard" ? 0.96 : 1.04;
+    const v = pickVoice(); if (v) u.voice = v;
     let done = false; const fin = () => { if (!done) { done = true; res(); } };
     u.onend = fin; u.onerror = fin;
     setTimeout(fin, Math.max(1900, text.length * 95));
@@ -573,10 +584,24 @@ $("setup").addEventListener("pointerdown", () => {
     document.documentElement.requestFullscreen().catch(() => {});
   }
 }, { once: false });
+function fillVoices() {
+  const sel = $("cfgVoice"); if (!sel || !("speechSynthesis" in window)) return;
+  const voices = speechSynthesis.getVoices().filter(v => v.lang.startsWith("id"));
+  const list = voices.length ? voices : speechSynthesis.getVoices();
+  sel.innerHTML = list.map(v => `<option value="${v.name}">${v.name} (${v.lang})</option>`).join("");
+  const best = list.find(v => /google/i.test(v.name)) || list[0];
+  const saved = (() => { try { return JSON.parse(localStorage.getItem("satpamCfg")||"{}").voice; } catch(e){} })();
+  sel.value = (saved && list.some(v => v.name === saved)) ? saved : (best && best.name);
+  window.__cfgVoice = sel.value;
+}
+if ("speechSynthesis" in window) { fillVoices(); speechSynthesis.onvoiceschanged = fillVoices; }
+$("cfgVoice").onchange = e => { window.__cfgVoice = e.target.value; };
+$("testVoice").onclick = () => { window.__cfgVoice = $("cfgVoice").value;
+  speak("Halo, saya Pak Satpam penjaga gerbang kota. Komentar mau jadi apa, nanti saya yang putuskan!", "guard"); };
 $("startBtn").onclick = () => {
   cfg = { user: $("cfgUser").value.trim().replace(/^@/, ""),
           euler: $("cfgEuler").value.trim(),
-          gemini: $("cfgGemini").value.trim() };
+          gemini: $("cfgGemini").value.trim(), voice: $("cfgVoice").value };
   if (!cfg.user || !cfg.euler) {
     $("setupStatus").textContent = "Username TikTok dan API key Euler wajib diisi.";
     return;
@@ -584,7 +609,7 @@ $("startBtn").onclick = () => {
   try { localStorage.setItem("satpamCfg", JSON.stringify(cfg)); } catch (e) {}
   if ("speechSynthesis" in window) {
     const u = new SpeechSynthesisUtterance("Pak Satpam siap menjaga gerbang kota!");
-    u.lang = "id-ID"; u.pitch = 0.5; speechSynthesis.speak(u);
+    u.lang = "id-ID"; u.pitch = 0.78; const vv = pickVoice(); if (vv) u.voice = vv; speechSynthesis.speak(u);
   }
   $("setup").style.display = "none";
   $("connDot").style.display = "block";
