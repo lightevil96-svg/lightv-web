@@ -399,10 +399,13 @@ function enqueue(user, text, avatar, decision) {
 }
 function fitStage() {
   const s = innerWidth / 450;
-  $("stage").style.height = Math.max(800, innerHeight / s) + "px";
+  $("stage").style.height = (innerHeight / s) + "px";
   $("stage").style.transform = `scale(${s})`;
 }
-addEventListener("resize", fitStage); fitStage();
+addEventListener("resize", fitStage);
+if (window.visualViewport) visualViewport.addEventListener("resize", fitStage);
+setInterval(fitStage, 1500);
+fitStage();
 if ("speechSynthesis" in window) speechSynthesis.getVoices();
 const PERSONA = `Kamu Pak Satpam, penjaga gerbang sebuah kota di live TikTok interaktif.
 Penonton komentar mau jadi apa / alasan masuk kota. Tugasmu memutuskan DITERIMA atau DITOLAK
