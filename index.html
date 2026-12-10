@@ -301,6 +301,8 @@
     <input id="cfgEuler" type="password" placeholder="key dari eulerstream.com" autocomplete="off">
     <label>API KEY GEMINI (OTAK AI SATPAM, BOLEH KOSONG)</label>
     <input id="cfgGemini" type="password" placeholder="key dari aistudio.google.com" autocomplete="off">
+    <label>URL PROXY SUARA ARDI (CLOUDFLARE WORKER)</label>
+    <input id="cfgProxy" placeholder="https://satpam-ardi.namamu.workers.dev" autocomplete="off">
     <label>SUARA SATPAM COWOK (GRATIS, TANPA API KEY)</label>
     <select id="cfgAiVoice" style="width:100%;background:#0b1020cc;border:1.5px solid #ffffff30;color:#fff;border-radius:12px;padding:13px 14px;font-size:15px">
       <option value="-12Hz">Ardi — cowok tegas (disarankan)</option>
@@ -420,7 +422,19 @@ async function edgeGEC() {
   const hash = await crypto.subtle.digest("SHA-256", data);
   return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
 }
-function guardAudio(text) {
+async function guardAudio(text) {
+  if (cfg.proxy) {
+    try {
+      const r = await fetch(cfg.proxy, { method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, pitch: cfg.aiVoice || "-12Hz" }) });
+      if (r.ok) return await r.blob();
+    } catch (e) {}
+    return null;
+  }
+  return guardAudioDirect(text);
+}
+function guardAudioDirect(text) {
   return new Promise(async resolve => {
     try {
       const cid = crypto.randomUUID().replace(/-/g, "");
@@ -639,6 +653,7 @@ try { cfg = JSON.parse(localStorage.getItem("satpamCfg") || "{}"); } catch (e) {
 $("cfgUser").value = cfg.user || "lightvstore";
 $("cfgEuler").value = cfg.euler || "";
 $("cfgGemini").value = cfg.gemini || "";
+$("cfgProxy").value = cfg.proxy || "";
 $("cfgAiVoice").value = ["-12Hz","-28Hz","+0Hz",""].includes(cfg.aiVoice) ? cfg.aiVoice : "-12Hz";
 const PROFANITY = /(anjing|bangsat|kontol|memek|ngentot|jancok|asu|bajingan|tolol|goblok|idiot)/i;
 const lastSeen = {}; let ws = null, reconnectMs = 5000, started = false;
@@ -753,13 +768,13 @@ function fillVoices() {
 if ("speechSynthesis" in window) { fillVoices(); speechSynthesis.onvoiceschanged = fillVoices; }
 $("cfgVoice").onchange = e => { window.__cfgVoice = e.target.value; };
 $("testVoice").onclick = async () => { window.__cfgVoice = $("cfgVoice").value;
-  cfg.gemini = $("cfgGemini").value.trim(); cfg.aiVoice = $("cfgAiVoice").value;
+  cfg.gemini = $("cfgGemini").value.trim(); cfg.aiVoice = $("cfgAiVoice").value; cfg.proxy = $("cfgProxy").value.trim();
   const t = "Halo, saya Pak Satpam penjaga gerbang kota. Komentar mau jadi apa, nanti saya yang putuskan!";
   if (cfg.aiVoice) await speakGuard(t); else speak(t, "guard"); };
 $("startBtn").onclick = () => {
   cfg = { user: $("cfgUser").value.trim().replace(/^@/, ""),
           euler: $("cfgEuler").value.trim(),
-          gemini: $("cfgGemini").value.trim(), voice: $("cfgVoice").value, aiVoice: $("cfgAiVoice").value };
+          gemini: $("cfgGemini").value.trim(), voice: $("cfgVoice").value, aiVoice: $("cfgAiVoice").value, proxy: $("cfgProxy").value.trim() };
   if (!cfg.user || !cfg.euler) {
     $("setupStatus").textContent = "Username TikTok dan API key Euler wajib diisi.";
     return;
