@@ -301,12 +301,11 @@
     <input id="cfgEuler" type="password" placeholder="key dari eulerstream.com" autocomplete="off">
     <label>API KEY GEMINI (OTAK AI SATPAM, BOLEH KOSONG)</label>
     <input id="cfgGemini" type="password" placeholder="key dari aistudio.google.com" autocomplete="off">
-    <label>SUARA AI SATPAM (COWOK, PAKAI KEY GEMINI)</label>
+    <label>SUARA SATPAM COWOK (GRATIS, TANPA API KEY)</label>
     <select id="cfgAiVoice" style="width:100%;background:#0b1020cc;border:1.5px solid #ffffff30;color:#fff;border-radius:12px;padding:13px 14px;font-size:15px">
-      <option value="Puck">Puck — cowok ceria (cepat)</option>
-      <option value="Charon">Charon — cowok berat berwibawa</option>
-      <option value="Fenrir">Fenrir — cowok garang</option>
-      <option value="Orus">Orus — cowok tegas</option>
+      <option value="-12Hz">Ardi — cowok tegas (disarankan)</option>
+      <option value="-28Hz">Ardi berat — cowok berwibawa</option>
+      <option value="+0Hz">Ardi normal — cowok muda</option>
       <option value="">Mati — pakai suara browser saja</option>
     </select>
     <label>SUARA CADANGAN (BROWSER)</label>
@@ -328,6 +327,152 @@ while (bx < 960) {
   d.style.cssText = `left:${bx}px;width:${w}px;height:${h}px;background:${bColors[bi++ % bColors.length]}`;
   $("city").appendChild(d); bx += w + 9;
 }
+
+/* ================= SOUNDBOARD (WebAudio, tanpa file) ================= */
+let AC = null;
+function ac() { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; }
+function tone(f, dur, type, gain, slideTo, delay) {
+  try {
+    const c = ac(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime + (delay || 0);
+    o.type = type || "sine"; o.frequency.setValueAtTime(f, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(gain || .18, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .02);
+  } catch (e) {}
+}
+function noise(dur, gain, freq, delay) {
+  try {
+    const c = ac(), t = c.currentTime + (delay || 0);
+    const buf = c.createBuffer(1, c.sampleRate * dur, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq || 1200;
+    const g = c.createGain(); g.gain.value = gain || .2;
+    src.connect(f).connect(g).connect(c.destination); src.start(t);
+  } catch (e) {}
+}
+const SND = {
+  pop:   () => tone(520, .12, "sine", .15, 980),
+  ding:  () => { tone(1318, .5, "sine", .2); tone(1760, .7, "sine", .12, null, .07); },
+  stamp: () => { tone(120, .22, "sine", .5, 45); noise(.12, .25, 300); },
+  cheer: () => { [523,659,784,1046].forEach((f,i)=>tone(f,.32,"triangle",.2,null,i*.09)); noise(.9,.16,1600,.05); noise(.9,.12,2400,.15); },
+  boo:   () => { tone(220, .55, "sawtooth", .1, 165); tone(208, .6, "sawtooth", .09, 150, .08); },
+  wah:   () => { [392,370,349,311].forEach((f,i)=>tone(f,.3,"triangle",.16,f*.94,i*.26)); },
+  drum:  () => { for (let i=0;i<22;i++) noise(.05,.13,900,i*.055); noise(.25,.3,500,1.25); },
+  siren: () => { for (let i=0;i<3;i++){ tone(700,.22,"triangle",.16,1150,i*.44); tone(1150,.22,"triangle",.16,700,i*.44+.22);} },
+  laugh: () => { for (let i=0;i<5;i++) tone(620-i*40,.1,"square",.05,480-i*30,i*.13); },
+  gate:  () => { tone(90,.8,"sawtooth",.05,60); noise(.7,.05,420); },
+  kick:  () => { tone(160,.18,"sine",.4,50); tone(900,.35,"sine",.08,1800,.05); },
+};
+document.querySelectorAll("#soundboard button").forEach(b => {
+  b.onclick = () => { const f = SND[b.dataset.snd]; if (f) f();
+    const G = $("guard"); G.classList.add(b.dataset.snd === "boo" ? "stop" : "welcome");
+    setTimeout(() => G.classList.remove("stop","welcome"), 1400); };
+});
+
+/* ================= PENGUNJUNG ACAK ================= */
+const SKINS = ["#ffd9b3","#f2c79b","#e0ac69","#c68642","#8d5524","#ffdbac"];
+const SHIRTS = ["#e76f51","#2a9d8f","#4361ee","#f72585","#7209b7","#fb8500","#06d6a0","#118ab2","#ef476f","#ffd166"];
+const HAIRS = ["#222","#5b3a1e","#8a5a33","#c68642","#e9c46a","#b5651d","#6a4c93","#1982c4"];
+const pick = a => a[Math.floor(Math.random()*a.length)];
+function visitorSVG() {
+  const skin = pick(SKINS), shirt = pick(SHIRTS), hair = pick(HAIRS), pants = pick(["#33415c","#22223b","#4a4e69","#5f0f40","#0f4c5c"]);
+  const style = Math.floor(Math.random()*6);
+  const emblem = pick(["⭐","❤️","⚡","🔥","🌙","🎵","🍀","💎"]);
+  let hairSvg = "";
+  if (style === 0) hairSvg = `<path d="M38 52a42 42 0 0 1 84 0l0-8a42 34 0 0 0-84 0z" fill="${hair}"/>`;
+  else if (style === 1) hairSvg = `<circle cx="80" cy="14" r="15" fill="${hair}"/><path d="M38 50a42 42 0 0 1 84 0l0-6a42 32 0 0 0-84 0z" fill="${hair}"/>`;
+  else if (style === 2) hairSvg = `<path d="M36 96V48a44 40 0 0 1 88 0v48l-14 0V54a30 26 0 0 0-60 0v42z" fill="${hair}"/>`;
+  else if (style === 3) hairSvg = `<path d="M40 44l10-26 12 18 12-24 12 22 12-18 10 24a44 36 0 0 0-68 4z" fill="${hair}"/>`;
+  else if (style === 4) hairSvg = `<path d="M36 46a44 40 0 0 1 88 0l0 4-88 0z" fill="${pick(SHIRTS)}"/><rect x="78" y="42" width="52" height="10" rx="5" fill="${pick(SHIRTS)}"/>`;
+  else hairSvg = `<rect x="68" y="2" width="24" height="34" rx="10" fill="${hair}"/>`;
+  const glasses = Math.random() < .3
+    ? `<g stroke="#222" stroke-width="3.5" fill="none"><circle cx="64" cy="60" r="11"/><circle cx="96" cy="60" r="11"/><path d="M75 60h10"/></g>` : "";
+  const pack = Math.random() < .35
+    ? `<rect x="112" y="104" width="26" height="52" rx="10" fill="${pick(SHIRTS)}"/>` : "";
+  return `<svg viewBox="0 0 160 250">
+    ${pack}
+    <g class="legL"><rect x="52" y="168" width="24" height="62" rx="10" fill="${pants}"/><rect x="46" y="224" width="34" height="15" rx="7" fill="#222"/></g>
+    <g class="legR"><rect x="84" y="168" width="24" height="62" rx="10" fill="${pants}" opacity=".88"/><rect x="80" y="224" width="34" height="15" rx="7" fill="#222"/></g>
+    <g class="armL"><rect x="16" y="102" width="21" height="66" rx="10" fill="${shirt}" opacity=".85" transform="rotate(9 26 108)"/><circle cx="19" cy="168" r="11" fill="${skin}"/></g>
+    <g class="armR"><rect x="123" y="102" width="21" height="66" rx="10" fill="${shirt}" opacity=".85" transform="rotate(-9 134 108)"/><circle cx="141" cy="168" r="11" fill="${skin}"/></g>
+    <rect x="38" y="96" width="84" height="86" rx="20" fill="${shirt}"/>
+    <rect x="38" y="150" width="84" height="12" fill="#ffffff33"/>
+    <text x="80" y="140" text-anchor="middle" font-size="26">${emblem}</text>
+    <circle cx="80" cy="56" r="42" fill="${skin}"/>
+    <circle cx="42" cy="60" r="8" fill="${skin}"/><circle cx="118" cy="60" r="8" fill="${skin}"/>
+    ${hairSvg}
+    <g class="eyesBlink"><circle cx="64" cy="60" r="5.5" fill="#222"/><circle cx="96" cy="60" r="5.5" fill="#222"/>
+    <circle cx="66" cy="58" r="1.8" fill="#fff"/><circle cx="98" cy="58" r="1.8" fill="#fff"/></g>
+    ${glasses}
+    <circle cx="52" cy="74" r="7" fill="#f4a26188"/><circle cx="108" cy="74" r="7" fill="#f4a26188"/>
+    <ellipse class="mouth" cx="80" cy="78" rx="10" ry="7" fill="#7a2e2e"/>
+  </svg>`;
+}
+
+
+/* ===== SUARA COWOK GRATIS (Microsoft Edge TTS, tanpa API key) ===== */
+async function edgeGEC() {
+  const TOKEN = "6A5AA1D4EAFF4E9FB37E23D68491D6F4";
+  let ticks = Math.floor(Date.now() / 1000) + 11644473600;
+  ticks -= ticks % 300;
+  const data = new TextEncoder().encode(String(ticks * 10000000) + TOKEN);
+  const hash = await crypto.subtle.digest("SHA-256", data);
+  return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+function guardAudio(text) {
+  return new Promise(async resolve => {
+    try {
+      const cid = crypto.randomUUID().replace(/-/g, "");
+      const url = "wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1"
+        + "?TrustedClientToken=6A5AA1D4EAFF4E9FB37E23D68491D6F4"
+        + "&Sec-MS-GEC=" + await edgeGEC()
+        + "&Sec-MS-GEC-Version=1-143.0.3650.75&ConnectionId=" + cid;
+      const ws = new WebSocket(url);
+      ws.binaryType = "arraybuffer";
+      const chunks = []; let done = false;
+      const finish = ok => { if (!done) { done = true; try { ws.close(); } catch(e){}
+        resolve(ok && chunks.length ? new Blob(chunks, { type: "audio/mpeg" }) : null); } };
+      const to = setTimeout(() => finish(false), 12000);
+      ws.onopen = () => {
+        const ts = new Date().toISOString();
+        ws.send("X-Timestamp:" + ts + "\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n"
+          + JSON.stringify({ context: { synthesis: { audio: {
+              metadataoptions: { sentenceBoundaryEnabled: "false", wordBoundaryEnabled: "false" },
+              outputFormat: "audio-24khz-48kbitrate-mono-mp3" } } } }));
+        const pitch = cfg.aiVoice || "-12Hz";
+        const esc = text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+        const ssml = "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='id-ID'>"
+          + "<voice name='id-ID-ArdiNeural'><prosody pitch='" + pitch + "' rate='-2%'>"
+          + esc + "</prosody></voice></speak>";
+        ws.send("X-RequestId:" + cid + "\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:" + ts + "\r\nPath:ssml\r\n\r\n" + ssml);
+      };
+      ws.onmessage = e => {
+        if (typeof e.data === "string") { if (e.data.includes("Path:turn.end")) { clearTimeout(to); finish(true); } }
+        else {
+          const v = new DataView(e.data), hlen = v.getUint16(0);
+          chunks.push(e.data.slice(2 + hlen));
+        }
+      };
+      ws.onerror = () => { clearTimeout(to); finish(false); };
+      ws.onclose = () => { clearTimeout(to); finish(chunks.length > 0); };
+    } catch (e) { resolve(null); }
+  });
+}
+function playBlob(blob) {
+  return new Promise(res => {
+    const url = URL.createObjectURL(blob), a = new Audio(url);
+    a.onended = a.onerror = () => { URL.revokeObjectURL(url); res(); };
+    a.play().catch(() => res());
+    setTimeout(res, 20000);
+  });
+}
+async function speakGuard(text, prefetched) {
+  const blob = prefetched ? await prefetched : await guardAudio(text);
+  if (blob) return playBlob(blob);
+  return speak(text, "guard");   /* cadangan: suara browser */
+}
+
 const queue = []; let busy = false, nOk = 0, nNo = 0;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function pickVoice() {
@@ -424,7 +569,7 @@ async function process(item) {
   $("bubbleVisitor").classList.add("show"); V.classList.add("talking");
   const decisionP = item.decision ? Promise.resolve(item.decision)
                                   : judgeAI(item.user, item.text).then(d => d || judge(item.text));
-  const audioP = decisionP.then(d => (cfg.gemini && cfg.aiVoice) ? guardAudio(d.say) : null);
+  const audioP = decisionP.then(d => cfg.aiVoice ? guardAudio(d.say) : null);
   await speak(item.text, "visitor");
   V.classList.remove("talking");
   await sleep(320);
@@ -494,7 +639,7 @@ try { cfg = JSON.parse(localStorage.getItem("satpamCfg") || "{}"); } catch (e) {
 $("cfgUser").value = cfg.user || "lightvstore";
 $("cfgEuler").value = cfg.euler || "";
 $("cfgGemini").value = cfg.gemini || "";
-$("cfgAiVoice").value = cfg.aiVoice ?? "Puck";
+$("cfgAiVoice").value = ["-12Hz","-28Hz","+0Hz",""].includes(cfg.aiVoice) ? cfg.aiVoice : "-12Hz";
 const PROFANITY = /(anjing|bangsat|kontol|memek|ngentot|jancok|asu|bajingan|tolol|goblok|idiot)/i;
 const lastSeen = {}; let ws = null, reconnectMs = 5000, started = false;
 async function judgeAI(user, text) {
@@ -610,7 +755,7 @@ $("cfgVoice").onchange = e => { window.__cfgVoice = e.target.value; };
 $("testVoice").onclick = async () => { window.__cfgVoice = $("cfgVoice").value;
   cfg.gemini = $("cfgGemini").value.trim(); cfg.aiVoice = $("cfgAiVoice").value;
   const t = "Halo, saya Pak Satpam penjaga gerbang kota. Komentar mau jadi apa, nanti saya yang putuskan!";
-  if (cfg.gemini && cfg.aiVoice) await speakGuard(t); else speak(t, "guard"); };
+  if (cfg.aiVoice) await speakGuard(t); else speak(t, "guard"); };
 $("startBtn").onclick = () => {
   cfg = { user: $("cfgUser").value.trim().replace(/^@/, ""),
           euler: $("cfgEuler").value.trim(),
