@@ -151,9 +151,9 @@
   #queueBar b { color: #ffd94d; }
   #connDot { position: absolute; top: 58px; right: 22px; z-index: 14; width: 13px; height: 13px; border-radius: 50%;
              background: #dc2626; border: 2.5px solid #fff; display: none; box-shadow: 0 2px 8px #0008; }
-  #setup { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 18px;
+  #setup { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 18px; overflow-y: auto; -webkit-overflow-scrolling: touch;
            background: radial-gradient(120% 90% at 50% 0%, #2b4a7a, #0b1020 70%); }
-  #setup .card { width: 100%; max-width: 430px; background: #ffffff10; border: 1.5px solid #ffffff2b; border-radius: 24px;
+  #setup .card { width: 100%; max-width: 430px; margin: auto; background: #ffffff10; border: 1.5px solid #ffffff2b; border-radius: 24px;
                  padding: 26px 24px; box-shadow: 0 24px 60px #000a; }
   #setup .logo { font-size: 52px; text-align: center; }
   #setup h2 { font-size: 25px; font-weight: 900; text-align: center; margin: 4px 0 6px; }
@@ -302,26 +302,7 @@
     <label>API KEY GEMINI (OTAK AI SATPAM, BOLEH KOSONG)</label>
     <input id="cfgGemini" type="password" placeholder="key dari aistudio.google.com" autocomplete="off">
     <label>URL PROXY SUARA ARDI (CLOUDFLARE WORKER)</label>
-    <input id="cfgProxy" placeholder="https://satpam-ardi.namamu.workers.dev" autocomplete="off">
-    <label>API KEY GOOGLE CLOUD TTS (OPSIONAL, SUARA GOOGLE)</label>
-    <input id="cfgGKey" type="password" placeholder="kosongkan kalau pakai Ardi saja" autocomplete="off">
-    <label>SUARA GOOGLE CHIRP3 HD (COWOK)</label>
-    <select id="cfgGVoice" style="width:100%;background:#0b1020cc;border:1.5px solid #ffffff30;color:#fff;border-radius:12px;padding:13px 14px;font-size:15px">
-      <option value="Charon">Charon — cowok dalam, berwibawa</option>
-      <option value="Orus">Orus — cowok tegas</option>
-      <option value="Fenrir">Fenrir — cowok muda bersemangat</option>
-      <option value="Puck">Puck — cowok ceria</option>
-      <option value="Algieba">Algieba — cowok halus</option>
-    </select>
-    <label>SUARA SATPAM COWOK (GRATIS, TANPA API KEY)</label>
-    <select id="cfgAiVoice" style="width:100%;background:#0b1020cc;border:1.5px solid #ffffff30;color:#fff;border-radius:12px;padding:13px 14px;font-size:15px">
-      <option value="-12Hz">Ardi — cowok tegas (disarankan)</option>
-      <option value="-28Hz">Ardi berat — cowok berwibawa</option>
-      <option value="+0Hz">Ardi normal — cowok muda</option>
-      <option value="">Mati — pakai suara browser saja</option>
-    </select>
-    <label>SUARA CADANGAN (BROWSER)</label>
-    <select id="cfgVoice" style="width:100%;background:#0b1020cc;border:1.5px solid #ffffff30;color:#fff;border-radius:12px;padding:13px 14px;font-size:15px"></select>
+    <input id="cfgProxy" placeholder="https://satpam-ardi.lightevil96.workers.dev" autocomplete="off">
     <button id="testVoice" style="width:100%;margin-top:10px;border:1.5px solid #ffffff40;cursor:pointer;border-radius:12px;padding:11px;background:transparent;color:#ffd94d;font-weight:800;font-size:15px">🔊 TES SUARA SATPAM</button>
     <button id="startBtn">▶ MULAI STUDIO</button>
     <p id="setupStatus"></p>
@@ -433,23 +414,6 @@ async function edgeGEC() {
   return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
 }
 async function guardAudio(text) {
-  if (cfg.gkey) {
-    try {
-      const r = await fetch("https://texttospeech.googleapis.com/v1/text:synthesize?key=" + encodeURIComponent(cfg.gkey),
-        { method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ input: { text },
-            voice: { languageCode: "id-ID", name: "id-ID-Chirp3-HD-" + (cfg.gvoice || "Charon") },
-            audioConfig: { audioEncoding: "MP3", speakingRate: 0.96 } }) });
-      if (r.ok) {
-        const j = await r.json();
-        if (j.audioContent) {
-          const bin = atob(j.audioContent), arr = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-          return new Blob([arr], { type: "audio/mpeg" });
-        }
-      }
-    } catch (e) {}
-  }
   if (cfg.proxy) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
@@ -614,7 +578,7 @@ async function process(item) {
   $("bubbleVisitor").classList.add("show"); V.classList.add("talking");
   const decisionP = item.decision ? Promise.resolve(item.decision)
                                   : judgeAI(item.user, item.text).then(d => d || judge(item.text));
-  const audioP = decisionP.then(d => (cfg.aiVoice || cfg.gkey) ? guardAudio(d.say) : null);
+  const audioP = decisionP.then(d => guardAudio(d.say));
   await speak(item.text, "visitor");
   V.classList.remove("talking");
   await sleep(320);
@@ -684,10 +648,8 @@ try { cfg = JSON.parse(localStorage.getItem("satpamCfg") || "{}"); } catch (e) {
 $("cfgUser").value = cfg.user || "lightvstore";
 $("cfgEuler").value = cfg.euler || "";
 $("cfgGemini").value = cfg.gemini || "";
-$("cfgProxy").value = cfg.proxy || "";
-$("cfgGKey").value = cfg.gkey || "";
-$("cfgGVoice").value = cfg.gvoice || "Charon";
-$("cfgAiVoice").value = ["-12Hz","-28Hz","+0Hz",""].includes(cfg.aiVoice) ? cfg.aiVoice : "-12Hz";
+$("cfgProxy").value = cfg.proxy || "https://satpam-ardi.lightevil96.workers.dev";
+cfg.aiVoice = "-12Hz";
 const PROFANITY = /(anjing|bangsat|kontol|memek|ngentot|jancok|asu|bajingan|tolol|goblok|idiot)/i;
 const lastSeen = {}; let ws = null, reconnectMs = 5000, started = false;
 async function judgeAI(user, text) {
@@ -788,23 +750,11 @@ $("setup").addEventListener("pointerdown", () => {
     document.documentElement.requestFullscreen().catch(() => {});
   }
 }, { once: false });
-function fillVoices() {
-  const sel = $("cfgVoice"); if (!sel || !("speechSynthesis" in window)) return;
-  const voices = speechSynthesis.getVoices().filter(v => v.lang.startsWith("id"));
-  const list = voices.length ? voices : speechSynthesis.getVoices();
-  sel.innerHTML = list.map(v => `<option value="${v.name}">${v.name} (${v.lang})</option>`).join("");
-  const best = list.find(v => /google/i.test(v.name)) || list[0];
-  const saved = (() => { try { return JSON.parse(localStorage.getItem("satpamCfg")||"{}").voice; } catch(e){} })();
-  sel.value = (saved && list.some(v => v.name === saved)) ? saved : (best && best.name);
-  window.__cfgVoice = sel.value;
-}
-if ("speechSynthesis" in window) { fillVoices(); speechSynthesis.onvoiceschanged = fillVoices; }
-$("cfgVoice").onchange = e => { window.__cfgVoice = e.target.value; };
-$("testVoice").onclick = async () => { window.__cfgVoice = $("cfgVoice").value;
-  cfg.gemini = $("cfgGemini").value.trim(); cfg.aiVoice = $("cfgAiVoice").value; cfg.proxy = $("cfgProxy").value.trim(); cfg.gkey = $("cfgGKey").value.trim(); cfg.gvoice = $("cfgGVoice").value;
+$("testVoice").onclick = async () => {
+  cfg.gemini = $("cfgGemini").value.trim(); cfg.aiVoice = "-12Hz"; cfg.proxy = $("cfgProxy").value.trim();
   const t = "Halo, saya Pak Satpam penjaga gerbang kota. Komentar mau jadi apa, nanti saya yang putuskan!";
   const st = $("setupStatus");
-  if (!cfg.proxy && !cfg.gkey) { st.textContent = "⚠️ URL proxy masih kosong — isi dulu: https://satpam-ardi.lightevil96.workers.dev"; return; }
+  if (!cfg.proxy) { st.textContent = "⚠️ URL proxy masih kosong — isi dulu: https://satpam-ardi.lightevil96.workers.dev"; return; }
   st.textContent = "⏳ Menghubungi suara Ardi…";
   const blob = await guardAudio(t);
   if (blob) { st.textContent = "✅ Ini suara Ardi (cowok) dari proxy."; await playBlob(blob); }
@@ -812,7 +762,7 @@ $("testVoice").onclick = async () => { window.__cfgVoice = $("cfgVoice").value;
 $("startBtn").onclick = () => {
   cfg = { user: $("cfgUser").value.trim().replace(/^@/, ""),
           euler: $("cfgEuler").value.trim(),
-          gemini: $("cfgGemini").value.trim(), voice: $("cfgVoice").value, aiVoice: $("cfgAiVoice").value, proxy: $("cfgProxy").value.trim(), gkey: $("cfgGKey").value.trim(), gvoice: $("cfgGVoice").value };
+          gemini: $("cfgGemini").value.trim(), aiVoice: "-12Hz", proxy: $("cfgProxy").value.trim() };
   if (!cfg.user || !cfg.euler) {
     $("setupStatus").textContent = "Username TikTok dan API key Euler wajib diisi.";
     return;
