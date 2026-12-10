@@ -486,7 +486,9 @@ function connectEuler() {
   ws.onclose = e => {
     $("connDot").style.background = "#dc2626";
     const wait = e.code === 4404 ? 30000 : reconnectMs;
-    $("queueText").textContent = e.code === 4404 ? "menunggu live dimulai…" : "koneksi putus, menyambung lagi…";
+    $("queueText").textContent = e.code === 4404 ? "menunggu live dimulai…"
+      : e.code === 4401 ? "API key Euler ditolak — cek lagi key-nya"
+      : "koneksi putus (" + e.code + "), menyambung lagi…";
     reconnectMs = Math.min(reconnectMs * 1.6, 60000);
     if (started) setTimeout(connectEuler, wait);
   };
