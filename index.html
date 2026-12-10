@@ -451,14 +451,18 @@ async function guardAudio(text) {
     } catch (e) {}
   }
   if (cfg.proxy) {
-    try {
-      const r = await fetch(cfg.proxy, { method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, pitch: cfg.aiVoice || "-12Hz" }) });
-      if (r.ok) return await r.blob();
-    } catch (e) {}
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const r = await fetch(cfg.proxy, { method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, pitch: cfg.aiVoice || "-12Hz" }) });
+        if (r.ok) { window.__lastVoiceErr = ""; return await r.blob(); }
+        window.__lastVoiceErr = "proxy balas " + r.status + ": " + (await r.text()).slice(0, 120);
+      } catch (e) { window.__lastVoiceErr = "proxy tidak terjangkau: " + e.message; }
+    }
     return null;
   }
+  window.__lastVoiceErr = "URL proxy kosong";
   return guardAudioDirect(text);
 }
 function guardAudioDirect(text) {
@@ -799,7 +803,12 @@ $("cfgVoice").onchange = e => { window.__cfgVoice = e.target.value; };
 $("testVoice").onclick = async () => { window.__cfgVoice = $("cfgVoice").value;
   cfg.gemini = $("cfgGemini").value.trim(); cfg.aiVoice = $("cfgAiVoice").value; cfg.proxy = $("cfgProxy").value.trim(); cfg.gkey = $("cfgGKey").value.trim(); cfg.gvoice = $("cfgGVoice").value;
   const t = "Halo, saya Pak Satpam penjaga gerbang kota. Komentar mau jadi apa, nanti saya yang putuskan!";
-  if (cfg.aiVoice || cfg.gkey) await speakGuard(t); else speak(t, "guard"); };
+  const st = $("setupStatus");
+  if (!cfg.proxy && !cfg.gkey) { st.textContent = "⚠️ URL proxy masih kosong — isi dulu: https://satpam-ardi.lightevil96.workers.dev"; return; }
+  st.textContent = "⏳ Menghubungi suara Ardi…";
+  const blob = await guardAudio(t);
+  if (blob) { st.textContent = "✅ Ini suara Ardi (cowok) dari proxy."; await playBlob(blob); }
+  else { st.textContent = "❌ Ardi gagal (" + (window.__lastVoiceErr || "?") + ") — ini suara cadangan browser."; speak(t, "guard"); } };
 $("startBtn").onclick = () => {
   cfg = { user: $("cfgUser").value.trim().replace(/^@/, ""),
           euler: $("cfgEuler").value.trim(),
