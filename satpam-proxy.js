@@ -101,7 +101,7 @@ const {text,pitch}=await req.json().catch(()=>({}));
 if(!text)return new Response("text kosong",{status:400,headers:CORS});
 const cid=crypto.randomUUID().replace(/-/g,"");
 const muid=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();
-const url="https://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1"
+const url="https://api.msedgeservices.com/tts/cognitiveservices/websocket/v1"
 +`?TrustedClientToken=${TOKEN}&ConnectionId=${cid}&Sec-MS-GEC=${gecV2()}&Sec-MS-GEC-Version=2-143.0.3650.75`;
 const resp=await fetch(url,{headers:{"Upgrade":"websocket","Pragma":"no-cache","Cache-Control":"no-cache",
 "User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0",
