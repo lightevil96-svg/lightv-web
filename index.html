@@ -167,6 +167,36 @@
   #startBtn:active { transform: scale(.98); }
   #setupStatus { margin-top: 12px; font-size: 13.5px; color: #ffd94d; min-height: 19px; font-weight: 700; }
   #setup .tips { margin-top: 10px; font-size: 12.5px; color: #94a3b8; }
+
+  /* ===== MODE LANSKAP 960x540 ===== */
+  #stage { width: 960px; height: 540px; }
+  #wrap { align-items: center; }
+  #sun { top: 64px; left: 56px; width: 62px; height: 62px; }
+  .c1 { top: 84px; } .c2 { top: 140px; } .c3 { top: 56px; }
+  #city { bottom: 208px; height: 150px; }
+  #tower { height: 176px; width: 58px; } #spire { bottom: 176px; } #flag { bottom: 214px; }
+  #wall { bottom: 152px; height: 72px; }
+  .pillar { bottom: 142px; height: 152px; } #pillarL { left: calc(50% - 128px); } #pillarR { right: calc(50% - 128px); }
+  #gateHole { bottom: 152px; width: 150px; height: 192px; }
+  #sign { bottom: 356px; }
+  #ground { height: 156px; } #road { height: 158px; width: 224px; }
+  .tree { font-size: 46px; }
+  #guard { right: 96px; bottom: 44px; width: 148px; }
+  #visitor { bottom: 44px; width: 134px; }
+  #bubbleVisitor { left: 36px; bottom: 292px; }
+  #bubbleGuard { right: 36px; bottom: 318px; }
+  #stamp { top: 196px; }
+  #stats { top: 88px; }
+  #subtitle { font-size: 15px; }
+  #soundboard { position: absolute; left: 12px; bottom: 58px; z-index: 15; display: flex; gap: 7px; }
+  #soundboard button { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #ffffff55;
+    background: #0b1020b8; font-size: 21px; cursor: pointer; }
+  #soundboard button:active { transform: scale(.9); background: #ffd94d; }
+  /* tangan satpam: poros di bahu, tidak melayang */
+  .armL, .armR { transform-box: fill-box; }
+  .armL { transform-origin: 50% 6%; } .armR { transform-origin: 50% 6%; }
+  #guard.stop .armL { transform: rotate(82deg); }
+  #guard.welcome .armL { transform: rotate(168deg); }
 </style>
 </head>
 <body>
@@ -177,10 +207,10 @@
   <div class="bird" style="top:238px;left:-30px;animation-duration:34s;animation-delay:-14s">🕊️</div>
   <div id="city"><div id="tower"></div><div id="spire"></div><div id="flag">🚩</div></div>
   <div id="ground"></div><div id="road"></div>
-  <div class="tree" style="left:6px;bottom:196px">🌳</div>
-  <div class="tree" style="right:2px;bottom:206px;animation-delay:-1.6s">🌲</div>
-  <div class="tree" style="left:34px;bottom:66px;font-size:44px;animation-delay:-.8s">🌳</div>
-  <div class="tree" style="right:30px;bottom:52px;font-size:46px;animation-delay:-2.4s">🌴</div>
+  <div class="tree" style="left:26px;bottom:120px">🌳</div>
+  <div class="tree" style="right:22px;bottom:126px;animation-delay:-1.6s">🌲</div>
+  <div class="tree" style="left:120px;bottom:40px;font-size:40px;animation-delay:-.8s">🌳</div>
+  <div class="tree" style="right:250px;bottom:34px;font-size:42px;animation-delay:-2.4s">🌴</div>
   <span class="flower" style="left:70px;bottom:150px">🌼</span>
   <span class="flower" style="left:112px;bottom:96px">🌸</span>
   <span class="flower" style="right:84px;bottom:158px">🌺</span>
@@ -193,7 +223,7 @@
   <div id="sign">🏙️ GERBANG KOTA</div>
   <div id="hud">
     <div id="title">🛡️ SATPAM <span class="hl">KOTA</span></div>
-    <div id="subtitle">Komentar mau jadi apa di kota ini —<br>Pak Satpam yang mutusin kamu masuk atau nggak!</div>
+    <div id="subtitle">Komentar mau jadi apa di kota ini — Pak Satpam yang mutusin kamu masuk atau nggak!</div>
     <div id="liveBadge">● LIVE</div>
   </div>
   <div id="connDot"></div>
@@ -203,7 +233,7 @@
   </div>
   <div id="visitor" class="char">
     <div id="avaWrap"><div id="ava">?</div><br><span id="uname">@penonton</span></div>
-    <div class="bob"><svg viewBox="0 0 160 250">
+    <div class="bob" id="visitorArt"><svg viewBox="0 0 160 250">
       <g class="legL"><rect x="52" y="168" width="24" height="62" rx="10" fill="#33415c"/><rect x="46" y="224" width="34" height="15" rx="7" fill="#222"/></g>
       <g class="legR"><rect x="84" y="168" width="24" height="62" rx="10" fill="#3d4e6e"/><rect x="80" y="224" width="34" height="15" rx="7" fill="#222"/></g>
       <g class="armL"><rect x="16" y="102" width="21" height="66" rx="10" fill="#d95f43" transform="rotate(9 26 108)"/><circle cx="19" cy="168" r="11" fill="#ffd9b3"/></g>
@@ -248,6 +278,16 @@
   <div id="flash"></div>
   <div id="stamp">DITERIMA</div>
   <div id="debugBox" style="position:absolute;left:12px;right:12px;bottom:64px;z-index:20;background:#000d;border:1.5px solid #ffd94d;border-radius:12px;padding:10px 12px;font-size:11px;line-height:1.5;word-break:break-all;display:none;max-height:300px;overflow:auto"></div>
+  
+  <div id="soundboard">
+    <button data-snd="cheer" title="Sorak">🎉</button>
+    <button data-snd="drum" title="Drumroll">🥁</button>
+    <button data-snd="siren" title="Sirene">🚨</button>
+    <button data-snd="laugh" title="Ketawa">😂</button>
+    <button data-snd="boo" title="Boo">👎</button>
+    <button data-snd="ding" title="Ding">🔔</button>
+  </div>
+
   <div id="queueBar">Antrean: <b id="queueText">kosong — komentar alasanmu!</b></div>
 </div></div>
 <div id="setup">
@@ -270,9 +310,9 @@
 const $ = id => document.getElementById(id);
 const bColors = ["#f4a261","#e9c46a","#90caf9","#a7c957","#ef8fb5","#8ecae6","#c3a6e8"];
 let bx = -6, bi = 0;
-while (bx < 450) {
+while (bx < 960) {
   const w = 46 + Math.random()*38, h = 96 + Math.random()*104;
-  if (bx + w > 168 && bx < 282) { bx += w + 9; continue; }
+  if (bx + w > 392 && bx < 568) { bx += w + 9; continue; }
   const d = document.createElement("div"); d.className = "bld";
   d.style.cssText = `left:${bx}px;width:${w}px;height:${h}px;background:${bColors[bi++ % bColors.length]}`;
   $("city").appendChild(d); bx += w + 9;
@@ -334,7 +374,7 @@ function confetti() {
   const colors = ["#ffd94d","#ff4d6d","#4ade80","#60a5fa","#c084fc","#fb923c"];
   for (let i = 0; i < 42; i++) {
     const c = document.createElement("div"); c.className = "confetti";
-    c.style.left = (30 + Math.random()*390) + "px";
+    c.style.left = (30 + Math.random()*900) + "px";
     c.style.top = (180 + Math.random()*90) + "px";
     c.style.background = colors[i % colors.length];
     c.style.animationDelay = (Math.random()*0.35) + "s";
@@ -354,10 +394,11 @@ async function process(item) {
   if (item.avatar) { ava.textContent = ""; ava.style.background = `url("${item.avatar}") center/cover`; }
   else { ava.textContent = item.user.replace(/^@/, "").charAt(0).toUpperCase();
          ava.style.background = AVA_COLORS[[...item.user].reduce((a,c)=>a+c.charCodeAt(0),0) % AVA_COLORS.length]; }
-  V.style.transition = "none"; V.style.left = "-150px"; V.style.bottom = "96px"; V.style.opacity = 0; V.style.transform = "";
+  $("visitorArt").innerHTML = visitorSVG(); SND.pop();
+  V.style.transition = "none"; V.style.left = "-160px"; V.style.bottom = "44px"; V.style.opacity = 0; V.style.transform = "";
   await sleep(60);
   V.style.transition = ""; V.style.opacity = 1; V.classList.add("walking");
-  V.style.left = "86px";
+  V.style.left = "330px";
   await sleep(1700); V.classList.remove("walking");
   $("bvName").textContent = "@" + item.user;
   $("bvText").textContent = item.text;
@@ -365,6 +406,7 @@ async function process(item) {
   await speak(item.text, "visitor");
   V.classList.remove("talking");
   await sleep(320);
+  SND.drum();
   const v = item.decision || judge(item.text);
   G.classList.add(v.ok ? "welcome" : "stop");
   if (!v.ok) G.classList.add("angry");
@@ -374,7 +416,8 @@ async function process(item) {
   G.classList.remove("talking", "angry");
   const st = $("stamp"), fl = $("flash");
   st.textContent = v.ok ? "✅ DITERIMA" : "⛔ DITOLAK";
-  st.className = "show " + (v.ok ? "ok" : "no");
+  st.className = "show " + (v.ok ? "ok" : "no"); SND.stamp();
+  if (v.ok) { SND.cheer(); SND.gate(); } else { SND.boo(); SND.wah(); }
   fl.style.background = v.ok ? "#22c55e" : "#ef4444";
   fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go");
   if (v.ok) { nOk++; $("gateHole").classList.add("open"); confetti(); V.classList.add("celebrate"); }
@@ -382,8 +425,8 @@ async function process(item) {
   $("nOk").textContent = nOk; $("nNo").textContent = nNo;
   await sleep(1050);
   V.classList.remove("celebrate"); V.classList.add("walking");
-  if (v.ok) { V.style.left = "168px"; V.style.bottom = "286px"; V.style.transform = "scale(.55)"; V.style.opacity = 0; }
-  else { V.classList.add("kicked"); await sleep(480); V.classList.remove("kicked"); V.style.left = "-150px"; V.style.opacity = 0; }
+  if (v.ok) { V.style.left = "418px"; V.style.bottom = "176px"; V.style.transform = "scale(.55)"; V.style.opacity = 0; }
+  else { SND.kick(); V.classList.add("kicked"); await sleep(480); V.classList.remove("kicked"); V.style.left = "-160px"; V.style.opacity = 0; }
   await sleep(1700);
   V.classList.remove("walking");
   $("bubbleVisitor").classList.remove("show"); $("bubbleGuard").classList.remove("show");
@@ -399,8 +442,7 @@ function enqueue(user, text, avatar, decision) {
   if (busy) { queue.push(item); renderQueue(); } else process(item);
 }
 function fitStage() {
-  const s = innerWidth / 450;
-  $("stage").style.height = (innerHeight / s) + "px";
+  const s = Math.min(innerWidth / 960, innerHeight / 540);
   $("stage").style.transform = `scale(${s})`;
 }
 addEventListener("resize", fitStage);
