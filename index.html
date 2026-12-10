@@ -1,794 +1,2272 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Satpam Kota — Studio HP</title>
-<link rel="manifest" href="/manifest.webmanifest">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0b1020">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Ekspor Preset Alight Motion — LightV</title>
+<meta name="description" content="Tempel link preset Alight Motion 5MB atau unggah file .xml, Resolve, lalu Render/Export MP4 lewat backend panel. Pencarian preset TikTok dan alat lain dilipat dalam satu tombol.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background: #0b1020; color: #fff; overflow: hidden; }
-  #wrap { position: fixed; inset: 0; display: flex; align-items: flex-start; justify-content: center; background: #0b1020; }
-  #stage { position: relative; width: 450px; height: 800px; flex: none; transform-origin: top center; overflow: hidden;
-           background: linear-gradient(#2b6cb0 0%, #63b3ed 34%, #bee3f8 52%, #c6f6d5 54%, #68d391 100%); }
-  #sun { position: absolute; top: 118px; left: 34px; width: 74px; height: 74px; border-radius: 50%;
-         background: radial-gradient(circle at 40% 40%, #fff9c4, #ffd94d 65%, #f6ad2d);
-         box-shadow: 0 0 60px 22px #ffd94d66; animation: sunPulse 4s ease-in-out infinite; }
-  @keyframes sunPulse { 50% { box-shadow: 0 0 80px 34px #ffd94d88; } }
-  .cloud { position: absolute; background: #ffffffee; border-radius: 999px; filter: drop-shadow(0 6px 8px #0002); animation: drift linear infinite; }
-  .cloud::before, .cloud::after { content: ""; position: absolute; background: #ffffffee; border-radius: 50%; }
-  .c1 { width: 128px; height: 38px; top: 150px; left: -150px; animation-duration: 46s; }
-  .c1::before { width: 60px; height: 60px; top: -30px; left: 20px; } .c1::after { width: 44px; height: 44px; top: -20px; left: 68px; }
-  .c2 { width: 96px; height: 30px; top: 218px; left: -120px; animation-duration: 64s; animation-delay: -28s; opacity: .85; }
-  .c2::before { width: 46px; height: 46px; top: -23px; left: 16px; } .c2::after { width: 34px; height: 34px; top: -15px; left: 52px; }
-  .c3 { width: 76px; height: 24px; top: 108px; left: -100px; animation-duration: 38s; animation-delay: -12s; opacity: .7; }
-  .c3::before { width: 38px; height: 38px; top: -19px; left: 12px; } .c3::after { width: 28px; height: 28px; top: -12px; left: 42px; }
-  @keyframes drift { to { transform: translateX(640px); } }
-  .bird { position: absolute; font-size: 15px; animation: fly linear infinite; }
-  @keyframes fly { from { transform: translate(-30px,0); } to { transform: translate(500px,-46px); } }
-  #city { position: absolute; bottom: 338px; left: 0; right: 0; height: 210px; }
-  .bld { position: absolute; bottom: 0; border-radius: 8px 8px 0 0; box-shadow: inset -10px 0 0 #00000018, 0 4px 10px #0003; }
-  .bld::before { content: ""; position: absolute; top: -9px; left: 12%; right: 12%; height: 9px; border-radius: 4px 4px 0 0; background: inherit; filter: brightness(.82); }
-  .bld::after { content: ""; position: absolute; inset: 16px 9px 8px; border-radius: 4px;
-    background: repeating-linear-gradient(#fffde7dd 0 11px, transparent 11px 25px),
-                repeating-linear-gradient(90deg, #fffde7dd 0 11px, transparent 11px 23px); }
-  #tower { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 64px; height: 238px; z-index: 1;
-           background: linear-gradient(90deg, #4a6fa5, #6b93c4 55%, #4a6fa5); border-radius: 10px 10px 0 0; box-shadow: inset -12px 0 0 #0002; }
-  #tower::before { content: "🕐"; position: absolute; top: 12px; left: 50%; transform: translateX(-50%); font-size: 34px; }
-  #tower::after { content: ""; position: absolute; inset: 64px 10px 10px;
-    background: repeating-linear-gradient(#fff9c4e6 0 12px, transparent 12px 28px),
-                repeating-linear-gradient(90deg, #fff9c4e6 0 12px, transparent 12px 24px); }
-  #spire { position: absolute; bottom: 238px; left: 50%; transform: translateX(-50%); width: 0; height: 0; z-index: 1;
-           border-left: 20px solid transparent; border-right: 20px solid transparent; border-bottom: 52px solid #2c5282; }
-  #flag { position: absolute; bottom: 282px; left: calc(50% + 2px); font-size: 21px; z-index: 2; animation: flagWave 1.1s ease-in-out infinite alternate; transform-origin: left center; }
-  @keyframes flagWave { from { transform: rotate(-5deg); } to { transform: rotate(7deg); } }
-  #wall { position: absolute; bottom: 262px; left: 0; right: 0; height: 96px; z-index: 3;
-          background: linear-gradient(#c98a5a, #a96f42); border-top: 12px solid #8a5a33; box-shadow: 0 8px 18px #0004; }
-  #wall::before { content: ""; position: absolute; inset: 0;
-    background: repeating-linear-gradient(90deg, transparent 0 54px, #00000022 54px 58px),
-                repeating-linear-gradient(transparent 0 30px, #00000022 30px 34px); }
-  .pillar { position: absolute; bottom: 250px; width: 44px; height: 196px; z-index: 5; border-radius: 8px 8px 0 0;
-            background: linear-gradient(90deg, #9c6640, #c98a5a 50%, #9c6640); box-shadow: 0 6px 14px #0005; }
-  .pillar::before { content: ""; position: absolute; top: -16px; left: -6px; right: -6px; height: 20px; background: #7c4f2a; border-radius: 7px; }
-  .pillar::after { content: "🔥"; position: absolute; top: -46px; left: 50%; transform: translateX(-50%); font-size: 27px; animation: flame .5s ease-in-out infinite alternate; }
-  @keyframes flame { from { transform: translateX(-50%) scale(1) rotate(-3deg); } to { transform: translateX(-50%) scale(1.16) rotate(3deg); } }
-  #pillarL { left: 96px; } #pillarR { right: 96px; }
-  #gateHole { position: absolute; bottom: 262px; left: 50%; transform: translateX(-50%); width: 142px; height: 184px; z-index: 4;
-              background: linear-gradient(#aee3ff, #e8f9d8 70%, #b7e4a8); border-radius: 72px 72px 0 0; overflow: hidden;
-              box-shadow: inset 0 0 0 7px #6f4f2e, inset 0 -30px 40px #2f855a55; }
-  .door { position: absolute; top: 0; width: 50%; height: 100%; z-index: 2; box-shadow: inset 0 0 0 3px #5b3a1e;
-          background: repeating-linear-gradient(90deg, #8a5a33 0 13px, #74491f 13px 26px);
-          transition: transform 1.1s cubic-bezier(.6,0,.3,1); }
-  .door::after { content: ""; position: absolute; top: 46%; width: 15px; height: 15px; border-radius: 50%;
-                 background: radial-gradient(circle at 35% 35%, #ffe9a8, #b7791f); box-shadow: 0 2px 4px #0007; }
-  .door.l { left: 0; transform-origin: left center; } .door.l::after { right: 9px; }
-  .door.r { right: 0; transform-origin: right center; } .door.r::after { left: 9px; }
-  #gateHole.open .door.l { transform: perspective(500px) rotateY(-78deg); }
-  #gateHole.open .door.r { transform: perspective(500px) rotateY(78deg); }
-  #sign { position: absolute; bottom: 452px; left: 50%; transform: translateX(-50%); z-index: 6; white-space: nowrap;
-          background: linear-gradient(#7c4f2a, #5b3a1e); color: #ffe9b0; padding: 9px 22px; border-radius: 12px;
-          font-weight: 900; letter-spacing: 2px; font-size: 19px; border: 3px solid #3d2712;
-          box-shadow: 0 6px 16px #0006, inset 0 1px 0 #ffffff44; }
-  #ground { position: absolute; bottom: 0; left: 0; right: 0; height: 266px; z-index: 2; background: linear-gradient(#7ed491, #48bb78 45%, #2f855a); }
-  #road { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 196px; height: 268px; z-index: 2;
-          background: linear-gradient(#9aa3ad, #6b7280); clip-path: polygon(31% 0, 69% 0, 100% 100%, 0 100%); }
-  #road::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 9px; transform: translateX(-50%); opacity: .85;
-                 background: repeating-linear-gradient(#fff 0 26px, transparent 26px 52px); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); }
-  .tree { position: absolute; z-index: 3; font-size: 58px; filter: drop-shadow(0 6px 6px #0004); animation: sway 3.4s ease-in-out infinite alternate; transform-origin: bottom center; }
-  @keyframes sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
-  .flower { position: absolute; z-index: 3; font-size: 17px; }
-  .char { position: absolute; width: 128px; z-index: 7; text-align: center;
-          transition: left 1.6s ease, bottom 1.6s ease, opacity .6s, transform .55s ease;
-          filter: drop-shadow(0 10px 10px #00000055); }
-  .char svg { width: 100%; height: auto; display: block; overflow: visible; }
-  .char.walking .bob { animation: bob .34s ease-in-out infinite alternate; }
-  @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-7px); } }
-  .legL, .legR { transform-origin: 50% 6%; }
-  .char.walking .legL { animation: stepA .34s ease-in-out infinite alternate; }
-  .char.walking .legR { animation: stepB .34s ease-in-out infinite alternate; }
-  @keyframes stepA { from { transform: rotate(17deg); } to { transform: rotate(-17deg); } }
-  @keyframes stepB { from { transform: rotate(-17deg); } to { transform: rotate(17deg); } }
-  .armL, .armR { transition: transform .45s cubic-bezier(.3,1.6,.5,1); }
-  .armL { transform-origin: 88% 8%; } .armR { transform-origin: 12% 8%; }
-  .mouth { transform-origin: center; transform-box: fill-box; }
-  .char.talking .mouth { animation: talk .16s ease-in-out infinite alternate; }
-  @keyframes talk { from { transform: scaleY(.25); } to { transform: scaleY(1.25); } }
-  .eyesBlink { animation: blink 4.6s infinite; transform-origin: center; transform-box: fill-box; }
-  @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
-  #guard { right: 16px; bottom: 96px; width: 142px; }
-  #guard.stop .armL { transform: rotate(138deg); }
-  #guard.welcome .armL { transform: rotate(168deg); animation: wave .38s ease-in-out 5 alternate; }
-  @keyframes wave { from { transform: rotate(152deg); } to { transform: rotate(184deg); } }
-  #guard.angry .bob { animation: shake .12s ease-in-out 6 alternate; }
-  @keyframes shake { from { transform: translateX(-3px) rotate(-1.4deg); } to { transform: translateX(3px) rotate(1.4deg); } }
-  #visitor { left: -150px; bottom: 96px; opacity: 0; }
-  #visitor.kicked { transform: rotate(-42deg) translate(-60px, -44px) scale(.94); }
-  #visitor.celebrate .bob { animation: jump .3s ease-in-out 4 alternate; }
-  @keyframes jump { from { transform: translateY(0); } to { transform: translateY(-22px) rotate(-2deg); } }
-  #avaWrap { position: absolute; top: -104px; left: 50%; transform: translateX(-50%); width: 176px; z-index: 8; }
-  #ava { width: 62px; height: 62px; margin: 0 auto; border-radius: 50%; border: 4px solid #fff;
-         display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 25px; color: #fff;
-         background-size: cover; background-position: center; box-shadow: 0 6px 16px #0007; }
-  #uname { margin-top: 4px; background: #000000b8; color: #fff; font-size: 15px; font-weight: 800; padding: 3px 12px;
-           border-radius: 999px; display: inline-block; max-width: 176px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1.5px solid #ffffff55; }
-  .bubble { position: absolute; max-width: 292px; z-index: 9; padding: 13px 16px; border-radius: 20px;
-            font-size: 18px; font-weight: 700; line-height: 1.35; color: #1a202c;
-            opacity: 0; transform: translateY(12px) scale(.92); transition: all .32s cubic-bezier(.2,1.6,.4,1); box-shadow: 0 12px 28px #0006; }
-  .bubble.show { opacity: 1; transform: none; }
-  .bubble small { display: block; font-size: 12px; font-weight: 900; letter-spacing: .6px; margin-bottom: 3px; }
-  #bubbleVisitor { left: 18px; bottom: 398px; background: #fff; border-bottom-left-radius: 5px; }
-  #bubbleVisitor small { color: #dd6b20; }
-  #bubbleGuard { right: 18px; bottom: 440px; background: linear-gradient(#fffbe8, #fef3c7); border-bottom-right-radius: 5px; }
-  #bubbleGuard small { color: #2b6cb0; }
-  #stamp { position: absolute; top: 292px; left: 50%; z-index: 11; font-size: 47px; font-weight: 900; letter-spacing: 2px;
-           padding: 5px 26px; border: 7px solid; border-radius: 16px; opacity: 0; pointer-events: none; background: #ffffffd9;
-           transform: translate(-50%,-50%) rotate(-13deg) scale(3.2); }
-  #stamp.show { opacity: 1; transform: translate(-50%,-50%) rotate(-13deg) scale(1); transition: all .24s cubic-bezier(.2,2.4,.4,1); }
-  #stamp.ok { color: #15803d; border-color: #15803d; box-shadow: 0 0 44px #22c55e88; }
-  #stamp.no { color: #dc2626; border-color: #dc2626; box-shadow: 0 0 44px #ef444488; }
-  #flash { position: absolute; inset: 0; z-index: 10; opacity: 0; pointer-events: none; }
-  #flash.go { animation: flashA .5s ease-out; }
-  @keyframes flashA { 0% { opacity: .55; } 100% { opacity: 0; } }
-  .confetti { position: absolute; z-index: 12; width: 10px; height: 15px; border-radius: 3px; pointer-events: none; animation: confFall 1.5s ease-in forwards; }
-  @keyframes confFall { to { transform: translateY(430px) rotate(680deg); opacity: 0; } }
-  #hud { position: absolute; top: 0; left: 0; right: 0; z-index: 13; padding: 14px 14px 26px; background: linear-gradient(#0b1020cc, transparent); }
-  #title { font-size: 27px; font-weight: 900; letter-spacing: .5px; line-height: 1.08; text-shadow: 0 3px 0 #1a365d, 0 6px 18px #000a; }
-  #title .hl { color: #ffd94d; }
-  #subtitle { margin-top: 5px; font-size: 14.5px; font-weight: 700; color: #e2e8f0; text-shadow: 0 2px 8px #000c; }
-  #liveBadge { position: absolute; top: 16px; right: 14px; background: linear-gradient(#ff4d6d, #e0113f); color: #fff;
-               font-weight: 900; padding: 6px 13px; border-radius: 10px; font-size: 15px; letter-spacing: 1px;
-               box-shadow: 0 6px 18px #e0113f88; animation: livePulse 1.6s ease-in-out infinite; }
-  @keyframes livePulse { 50% { transform: scale(1.07); } }
-  #stats { position: absolute; top: 92px; right: 14px; z-index: 13; display: flex; flex-direction: column; gap: 7px; }
-  .stat { background: #0b1020b8; border: 1.5px solid #ffffff33; border-radius: 12px; padding: 6px 12px; font-size: 16px; font-weight: 900; }
-  #queueBar { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 13; background: #0b1020c9;
-              border: 1.5px solid #ffffff2e; border-radius: 15px; padding: 11px 15px; font-size: 15px; font-weight: 700;
-              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #queueBar b { color: #ffd94d; }
-  #connDot { position: absolute; top: 58px; right: 22px; z-index: 14; width: 13px; height: 13px; border-radius: 50%;
-             background: #dc2626; border: 2.5px solid #fff; display: none; box-shadow: 0 2px 8px #0008; }
-  #setup { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 18px; overflow-y: auto; -webkit-overflow-scrolling: touch;
-           background: radial-gradient(120% 90% at 50% 0%, #2b4a7a, #0b1020 70%); }
-  #setup .card { width: 100%; max-width: 430px; margin: auto; background: #ffffff10; border: 1.5px solid #ffffff2b; border-radius: 24px;
-                 padding: 26px 24px; box-shadow: 0 24px 60px #000a; }
-  #setup .logo { font-size: 52px; text-align: center; }
-  #setup h2 { font-size: 25px; font-weight: 900; text-align: center; margin: 4px 0 6px; }
-  #setup h2 .hl { color: #ffd94d; }
-  #setup p { font-size: 13.5px; color: #cbd5e0; line-height: 1.55; text-align: center; }
-  #setup label { font-size: 12px; font-weight: 800; letter-spacing: .4px; color: #e2e8f0; display: block; margin: 15px 0 5px; }
-  #setup input { width: 100%; background: #0b1020cc; border: 1.5px solid #ffffff30; color: #fff; border-radius: 12px; padding: 13px 14px; font-size: 16px; outline: none; }
-  #setup input:focus { border-color: #ffd94d; }
-  #startBtn { width: 100%; margin-top: 22px; border: none; cursor: pointer; border-radius: 14px; padding: 16px;
-              background: linear-gradient(#ff4d6d, #e0113f); color: #fff; font-weight: 900; font-size: 18px; box-shadow: 0 12px 30px #e0113f66; }
-  #startBtn:active { transform: scale(.98); }
-  #setupStatus { margin-top: 12px; font-size: 13.5px; color: #ffd94d; min-height: 19px; font-weight: 700; }
-  #setup .tips { margin-top: 10px; font-size: 12.5px; color: #94a3b8; }
+:root{
+  --bg:#0a0b0f; --bg2:#101218; --panel:#14161f; --panel2:#1a1d29;
+  --ink:#f4f5f9; --muted:#9aa1b5; --line:#262a3a;
+  --accent:#ff6a1a; --accent-ink:#1a0d02; --teal:#1fd6c1; --yellow:#ffd60a; --pink:#ff4d7e; --violet:#8b7bff;
+  --good:#2ee59d; --bad:#ff5d5d; --radius:18px;
+  --shadow:0 24px 60px rgba(0,0,0,.45);
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#eef0f5; --bg2:#e4e7ef; --panel:#ffffff; --panel2:#f4f5fa; --ink:#14161f; --muted:#5b6178; --line:#d8dce8; --shadow:0 24px 50px rgba(30,34,60,.14); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation-duration:.001s!important;transition-duration:.001s!important} }
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--teal)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.mono{font-family:"JetBrains Mono",monospace}
 
-  /* ===== MODE LANSKAP 960x540 ===== */
-  #stage { width: 960px; height: 540px; }
-  #wrap { align-items: center; }
-  #sun { top: 64px; left: 56px; width: 62px; height: 62px; }
-  .c1 { top: 84px; } .c2 { top: 140px; } .c3 { top: 56px; }
-  #city { bottom: 208px; height: 150px; left: 50%; right: auto; width: 1600px; transform: translateX(-50%); }
-  #tower { height: 176px; width: 58px; } #spire { bottom: 176px; } #flag { bottom: 214px; }
-  #wall { bottom: 152px; height: 72px; }
-  .pillar { bottom: 142px; height: 152px; } #pillarL { left: calc(50% - 128px); } #pillarR { right: calc(50% - 128px); }
-  #gateHole { bottom: 152px; width: 150px; height: 192px; }
-  #sign { bottom: 356px; }
-  #ground { height: 156px; } #road { height: 158px; width: 224px; }
-  .tree { font-size: 46px; }
-  #guard { right: 96px; bottom: 44px; width: 148px; }
-  #visitor { bottom: 44px; width: 134px; }
-  #bubbleVisitor { left: 36px; bottom: 292px; }
-  #bubbleGuard { right: 36px; bottom: 318px; }
-  #stamp { top: 196px; }
-  #stats { top: 88px; }
-  #subtitle { font-size: 15px; }
-  #soundboard { position: absolute; left: 12px; bottom: 58px; z-index: 15; display: flex; gap: 7px; }
-  #soundboard button { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #ffffff55;
-    background: #0b1020b8; font-size: 21px; cursor: pointer; }
-  #soundboard button:active { transform: scale(.9); background: #ffd94d; }
-  /* tangan satpam: poros di bahu, tidak melayang */
-  .armL, .armR { transform-box: fill-box; }
-  .armL { transform-origin: 50% 6%; } .armR { transform-origin: 50% 6%; }
-  #guard.stop .armL { transform: rotate(82deg); }
-  #guard.welcome .armL { transform: rotate(168deg); }
+/* ---------- nav ---------- */
+nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:18px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;text-decoration:none;color:var(--ink);min-height:44px}
+.brand .dia{width:26px;height:26px;flex:none}
+.brand small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.nav-links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.nav-links a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;padding:10px 12px;border-radius:10px;min-height:40px;display:inline-flex;align-items:center}
+.nav-links a:hover{color:var(--ink);background:var(--panel2)}
+@media(max-width:760px){ .nav-links{display:none} }
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+  background:
+   radial-gradient(720px 420px at 85% -10%, rgba(255,106,26,.20), transparent 60%),
+   radial-gradient(640px 420px at 0% 110%, rgba(31,214,193,.14), transparent 60%),
+   var(--bg2);}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;padding:56px 0 48px;align-items:center}
+@media(max-width:920px){ .hero-grid{grid-template-columns:1fr;padding:36px 0 40px} }
+.kicker{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);
+  padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+h1{font-size:clamp(38px,6vw,64px);line-height:1.02;letter-spacing:-.03em;margin:18px 0 16px;font-weight:800}
+h1 .hl{color:var(--accent)}
+h1 .hl2{color:var(--teal)}
+.lede{font-size:17px;color:var(--muted);max-width:54ch;margin:0 0 26px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:12px 20px;border-radius:14px;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;
+  transition:transform .15s ease,border-color .15s ease,background .15s ease}
+.btn:hover{transform:translateY(-1px);border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#ff7d36}
+.btn.teal{background:var(--teal);border-color:var(--teal);color:#04231e}
+.btn.small{min-height:40px;padding:8px 14px;font-size:14px;border-radius:11px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn svg{width:18px;height:18px;flex:none}
+.hero-feats{display:flex;gap:22px;flex-wrap:wrap;margin-top:30px}
+.hero-feats div{font-size:13px;color:var(--muted)}
+.hero-feats b{display:block;font-size:20px;color:var(--ink);letter-spacing:-.02em}
+
+/* phone preview */
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+.phone{width:min(300px,80vw);aspect-ratio:9/16;border-radius:36px;padding:10px;background:#05060a;border:1px solid var(--line);box-shadow:var(--shadow);position:relative}
+.phone canvas{width:100%;height:100%;display:block;border-radius:27px;background:#111}
+.phone .notch{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:86px;height:20px;border-radius:999px;background:#05060a;z-index:2}
+.beat-dot{position:absolute;top:20px;right:22px;width:12px;height:12px;border-radius:50%;background:var(--yellow);opacity:.25;z-index:2;transition:opacity .08s,transform .08s}
+.beat-dot.on{opacity:1;transform:scale(1.5)}
+.stage-tools{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);font-weight:700;font-size:13px;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.slider-row{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:13px;font-weight:700;color:var(--muted)}
+.slider-row output{font-family:"JetBrains Mono",monospace;color:var(--ink);min-width:64px;text-align:right}
+input[type=range]{flex:1;accent-color:var(--accent);min-height:36px}
+.stage-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+/* timeline deco */
+.timeline{margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px 16px;overflow:hidden}
+.ruler{position:relative;height:22px;border-bottom:1px solid var(--line);font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--muted)}
+.ruler span{position:absolute;top:0;transform:translateX(-50%)}
+.ruler i{position:absolute;bottom:0;width:1px;height:7px;background:var(--line)}
+.tracks{position:relative;margin-top:10px;display:grid;gap:7px}
+.track{position:relative;height:26px}
+.clip{position:absolute;top:0;height:26px;border-radius:7px;display:flex;align-items:center;padding:0 10px;font-size:11px;font-weight:700;color:#0b0c10;white-space:nowrap;overflow:hidden}
+.clip::after{content:"◆";position:absolute;right:7px;font-size:9px;opacity:.65}
+.playhead{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--accent);z-index:3;pointer-events:none}
+.playhead::before{content:"";position:absolute;top:-2px;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top:8px solid var(--accent)}
+
+/* ---------- sections ---------- */
+section{padding:64px 0 8px}
+.sec-head{max-width:760px;margin-bottom:28px}
+.sec-head h2{font-size:clamp(28px,4vw,40px);letter-spacing:-.025em;margin:12px 0 10px;line-height:1.1}
+.sec-head p{color:var(--muted);margin:0;font-size:16px}
+.step-tag{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+@media(max-width:640px){ .card{padding:18px} section{padding-top:44px} }
+label.f{display:block;font-weight:700;font-size:14px;margin:0 0 8px}
+.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+input[type=text],input[type=url],input[type=number],select,textarea{
+  width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:13px 15px;min-height:50px;font-size:15px}
+textarea{min-height:120px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.input-row{display:flex;gap:10px;flex-wrap:wrap}
+.input-row input{flex:1 1 280px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:860px){ .grid2,.grid3{grid-template-columns:1fr} }
+.status{margin-top:14px;font-size:14px;font-weight:600;display:none}
+.status.show{display:block}
+.status.ok{color:var(--good)} .status.err{color:var(--bad)} .status.info{color:var(--muted)}
+
+/* found links */
+.found{margin-top:20px;display:none}
+.found.show{display:block}
+.found-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.found-head h3{margin:0;font-size:18px}
+.count-badge{background:var(--teal);color:#04231e;font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px}
+.link-item{display:flex;gap:12px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;flex-wrap:wrap}
+.link-item .meta{flex:1 1 220px;min-width:0}
+.link-item .url{font-family:"JetBrains Mono",monospace;font-size:13px;word-break:break-all}
+.kind{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.kind.drive{background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal)}
+.kind.short{background:color-mix(in srgb,var(--yellow) 18%,transparent);color:#b78f00}
+.kind.other{background:var(--panel);color:var(--muted)}
+.video-card{display:none;gap:16px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:18px;flex-wrap:wrap}
+.video-card.show{display:flex}
+.video-card img{width:86px;height:116px;object-fit:cover;border-radius:12px;background:#000}
+.video-card .vt{font-weight:700;max-width:52ch}
+.video-card .va{color:var(--muted);font-size:14px}
+
+/* dropzone + stats */
+.drop{border:2px dashed var(--line);border-radius:18px;padding:34px 20px;text-align:center;background:var(--panel2);transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel2))}
+.drop svg{width:44px;height:44px;color:var(--accent)}
+.drop p{margin:10px 0 4px;font-weight:700}
+.drop .hint{margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px;margin:20px 0}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:14px}
+.stat b{display:block;font-size:22px;letter-spacing:-.02em}
+.stat span{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.layer-bar-row{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;margin-bottom:7px;font-size:12px}
+@media(max-width:560px){ .layer-bar-row{grid-template-columns:96px 1fr} }
+.layer-name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.layer-lane{position:relative;height:20px;background:var(--panel2);border-radius:6px}
+.layer-bar{position:absolute;top:2px;height:16px;border-radius:5px;min-width:5px}
+.fx-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.fx{font-family:"JetBrains Mono",monospace;font-size:12px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 11px}
+.warn-box{background:color-mix(in srgb,var(--yellow) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--yellow) 45%,transparent);
+  border-radius:14px;padding:13px 16px;font-size:14px;margin-top:16px;display:none}
+.warn-box.show{display:block}
+.hidden{display:none!important}
+.sub-h{font-size:16px;margin:26px 0 12px}
+.export-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.text-edit-row{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;margin-bottom:10px}
+@media(max-width:560px){ .text-edit-row{grid-template-columns:1fr} }
+.text-edit-row label{font-weight:700;font-size:13px;color:var(--muted)}
+
+/* generator */
+.style-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.style-card{border:1px solid var(--line);background:var(--panel2);border-radius:16px;padding:16px;text-align:left;min-height:104px;color:var(--ink)}
+.style-card b{display:block;font-size:16px;margin-bottom:4px}
+.style-card span{font-size:13px;color:var(--muted)}
+.style-card[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel2));box-shadow:inset 0 0 0 1px var(--accent)}
+.color-row{display:flex;gap:10px;align-items:center}
+input[type=color]{width:56px;height:50px;border:1px solid var(--line);border-radius:13px;background:var(--panel2);padding:5px;cursor:pointer}
+pre.code{background:#0a0b10;color:#c9f7ee;border:1px solid var(--line);border-radius:15px;padding:16px;overflow:auto;
+  font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.6;max-height:300px;white-space:pre-wrap;word-break:break-all}
+@media (prefers-color-scheme: light){ pre.code{background:#14161f} }
+
+/* qr + guide */
+.qr-box{display:flex;flex-direction:column;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:20px;min-height:220px;justify-content:center;color:#14161f;text-align:center}
+.qr-box .hint{color:#5b6178}
+details{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:4px 20px;margin-bottom:12px}
+summary{font-weight:800;font-size:16px;padding:16px 0;cursor:pointer;min-height:44px;display:flex;align-items:center}
+details ol,details ul{margin:0 0 18px;padding-left:22px;color:var(--muted)}
+details li{margin-bottom:7px}
+details b{color:var(--ink)}
+footer{margin-top:72px;border-top:1px solid var(--line);padding:30px 0 42px;color:var(--muted);font-size:14px}
+.foot-in{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);
+  background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;padding:13px 20px;border-radius:999px;z-index:99;
+  transition:transform .25s ease;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+
+/* ---------- backend render ---------- */
+.be-status{display:inline-flex;align-items:center;gap:9px;font-weight:800;font-size:14px;
+  border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:9px 15px;min-height:42px}
+.be-dot{width:11px;height:11px;border-radius:50%;background:var(--muted);flex:none}
+.be-status.online .be-dot{background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 22%,transparent)}
+.be-status.offline .be-dot{background:var(--bad)}
+.be-status.checking .be-dot{background:var(--yellow)}
+.fidelity-box{background:color-mix(in srgb,var(--pink) 10%,var(--panel));
+  border:1px solid color-mix(in srgb,var(--pink) 45%,transparent);
+  border-radius:14px;padding:13px 16px;font-size:14px;margin-top:16px}
+.fidelity-box b{color:var(--pink)}
+.offline-note{background:var(--panel2);border:1px dashed var(--line);border-radius:14px;
+  padding:13px 16px;font-size:14px;margin-top:16px;color:var(--muted)}
+.offline-note b{color:var(--ink)}
+.progress-track{height:16px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:999px;overflow:hidden;margin-top:12px}
+.progress-fill{height:100%;width:0%;background:var(--accent);border-radius:999px;
+  transition:width .4s ease}
+.progress-meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--muted)}
+.progress-meta b{color:var(--ink);font-family:"JetBrains Mono",monospace}
+.list-rows{display:grid;gap:8px;margin-top:8px}
+.list-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel2);
+  border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:14px}
+.list-row .grow{flex:1 1 200px;min-width:0;word-break:break-all}
+.tag{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+  padding:3px 9px;border-radius:999px;background:var(--panel);color:var(--muted);flex:none}
+.tag.good{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.tag.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.tag.mid{background:color-mix(in srgb,var(--yellow) 20%,transparent);color:#b78f00}
+.fx.ok{border-color:color-mix(in srgb,var(--good) 55%,transparent)}
+.fx.no{border-color:color-mix(in srgb,var(--bad) 55%,transparent);opacity:.85}
+.frame-img{width:min(270px,70vw);aspect-ratio:9/16;object-fit:cover;border-radius:16px;
+  border:1px solid var(--line);background:#000;display:block}
+.slot-file{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:center;margin-bottom:10px}
+@media(max-width:560px){ .slot-file{grid-template-columns:1fr} }
+.slot-file label{font-weight:700;font-size:13px;color:var(--muted)}
+input[type=file]{width:100%;background:var(--panel2);border:1px solid var(--line);
+  border-radius:13px;padding:11px 13px;min-height:50px;font-size:14px}
+input:disabled{opacity:.55;cursor:not-allowed}
+.music-row{align-items:flex-start}
+.music-row.present{background:color-mix(in srgb,var(--good) 9%,var(--panel2));
+  border-color:color-mix(in srgb,var(--good) 45%,transparent)}
+.music-row.missing{background:color-mix(in srgb,var(--yellow) 11%,var(--panel2));
+  border-color:color-mix(in srgb,var(--yellow) 55%,transparent)}
+.music-icon{width:26px;height:26px;border-radius:50%;flex:none;display:inline-flex;
+  align-items:center;justify-content:center;font-weight:800;font-size:15px}
+.music-row.present .music-icon{background:var(--good);color:#04231a}
+.music-row.missing .music-icon{background:var(--yellow);color:#4a3800}
+.music-note{display:block;font-size:13px;color:var(--muted);margin-top:3px;word-break:break-word}
+.music-row.missing .music-warn{display:block;font-weight:700;margin-top:3px}
+.audio-source-box{border:1px solid var(--line);background:var(--panel2);
+  border-radius:14px;padding:14px 16px;margin-top:16px}
+.audio-source-box.has-audio{border-color:color-mix(in srgb,var(--good) 50%,transparent);
+  background:color-mix(in srgb,var(--good) 8%,var(--panel2))}
+.audio-source-box.no-audio{border-color:color-mix(in srgb,var(--yellow) 55%,transparent);
+  background:color-mix(in srgb,var(--yellow) 10%,var(--panel2))}
+.audio-source-box .src-label{font-size:17px;font-weight:800}
+.audio-source-box .src-detail{font-size:13px;color:var(--muted);margin-top:2px}
+.missing-audio{margin-top:12px;font-size:14px}
+.missing-audio b{color:#b78f00}
+.missing-audio ul{margin:6px 0 0;padding-left:20px}
+.missing-audio li{margin-bottom:4px;word-break:break-all}
+
+/* ---------- alur utama ringkas + lipatan ---------- */
+.hero-in{padding-top:44px;padding-bottom:34px}
+.hero-in h1,.hero-in .lede{max-width:860px}
+section,#cari{scroll-margin-top:78px}
+.hero-in h1{font-size:clamp(34px,5.4vw,54px);margin:16px 0 14px}
+.hero-in .lede{margin-bottom:22px}
+.hero-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+#cariToggle .chev{width:16px;height:16px;transition:transform .2s ease}
+#cariToggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+#cariToggle[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.fold-panel{padding:28px 0 4px}
+#cari[hidden]{display:none}
+main section#backend{padding-top:36px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;list-style:none;margin:0 0 18px;padding:0}
+.steps li{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.step-num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.steps b{display:block;font-size:15px;line-height:1.35}
+.steps li span:last-child{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+@media(max-width:760px){ .steps{grid-template-columns:1fr} .steps li{padding:13px 15px} .hero-in{padding-top:32px;padding-bottom:28px} }
+.source-or{display:flex;align-items:center;gap:14px;margin:18px 0;color:var(--muted);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.source-or::before,.source-or::after{content:"";flex:1;border-top:1px solid var(--line)}
+.xml-source{margin-top:14px;background:color-mix(in srgb,var(--teal) 10%,var(--panel));border:1px solid color-mix(in srgb,var(--teal) 45%,transparent);border-radius:14px;padding:13px 16px;font-size:14px}
+.xml-source b{color:var(--teal)}
+.resolve-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.resolve-row .btn{min-width:190px}
+@media(max-width:560px){ .resolve-row .btn{width:100%} }
+#alat{padding-top:56px}
+details.tool-fold{padding:0 20px}
+details.tool-fold>summary{justify-content:space-between;gap:14px}
+details.tool-fold>summary::after{content:"▾";color:var(--muted);font-size:18px;transition:transform .2s ease;flex:none}
+details.tool-fold[open]>summary::after{transform:rotate(180deg)}
+details.tool-fold section{padding:8px 0 22px}
+.tool-body{padding:8px 0 24px;display:grid;gap:18px;justify-items:center}
+.tool-body .timeline{width:100%}
+.tool-body .stage{width:min(460px,100%)}
+@media(max-width:640px){ details.tool-fold{padding:0 14px} }
 </style>
 </head>
 <body>
-<div id="wrap"><div id="stage">
-  <div id="sun"></div>
-  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
-  <div class="bird" style="top:196px;left:-30px;animation-duration:26s">🕊️</div>
-  <div class="bird" style="top:238px;left:-30px;animation-duration:34s;animation-delay:-14s">🕊️</div>
-  <div id="city"><div id="tower"></div><div id="spire"></div><div id="flag">🚩</div></div>
-  <div id="ground"></div><div id="road"></div>
-  <div class="tree" style="left:26px;bottom:120px">🌳</div>
-  <div class="tree" style="right:22px;bottom:126px;animation-delay:-1.6s">🌲</div>
-  <div class="tree" style="left:120px;bottom:40px;font-size:40px;animation-delay:-.8s">🌳</div>
-  <div class="tree" style="right:250px;bottom:34px;font-size:42px;animation-delay:-2.4s">🌴</div>
-  <span class="flower" style="left:70px;bottom:150px">🌼</span>
-  <span class="flower" style="left:112px;bottom:96px">🌸</span>
-  <span class="flower" style="right:84px;bottom:158px">🌺</span>
-  <span class="flower" style="right:118px;bottom:88px">🌼</span>
-  <span class="flower" style="left:52px;bottom:36px">🌷</span>
-  <span class="flower" style="right:56px;bottom:30px">🌸</span>
-  <div id="wall"></div>
-  <div id="gateHole"><div class="door l"></div><div class="door r"></div></div>
-  <div class="pillar" id="pillarL"></div><div class="pillar" id="pillarR"></div>
-  <div id="sign">🏙️ GERBANG KOTA</div>
-  <div id="hud">
-    <div id="title">🛡️ SATPAM <span class="hl">KOTA</span></div>
-    <div id="subtitle">Komentar mau jadi apa di kota ini — Pak Satpam yang mutusin kamu masuk atau nggak!</div>
-    <div id="liveBadge">● LIVE</div>
-  </div>
-  <div id="connDot"></div>
-  <div id="stats">
-    <div class="stat">✅ Masuk&nbsp; <span id="nOk">0</span></div>
-    <div class="stat">⛔ Ditolak&nbsp; <span id="nNo">0</span></div>
-  </div>
-  <div id="visitor" class="char">
-    <div id="avaWrap"><div id="ava">?</div><br><span id="uname">@penonton</span></div>
-    <div class="bob" id="visitorArt"><svg viewBox="0 0 160 250">
-      <g class="legL"><rect x="52" y="168" width="24" height="62" rx="10" fill="#33415c"/><rect x="46" y="224" width="34" height="15" rx="7" fill="#222"/></g>
-      <g class="legR"><rect x="84" y="168" width="24" height="62" rx="10" fill="#3d4e6e"/><rect x="80" y="224" width="34" height="15" rx="7" fill="#222"/></g>
-      <g class="armL"><rect x="16" y="102" width="21" height="66" rx="10" fill="#d95f43" transform="rotate(9 26 108)"/><circle cx="19" cy="168" r="11" fill="#ffd9b3"/></g>
-      <g class="armR"><rect x="123" y="102" width="21" height="66" rx="10" fill="#d95f43" transform="rotate(-9 134 108)"/><circle cx="141" cy="168" r="11" fill="#ffd9b3"/></g>
-      <rect x="38" y="96" width="84" height="86" rx="20" fill="#e76f51"/>
-      <rect x="38" y="96" width="84" height="26" rx="13" fill="#f4a261"/>
-      <circle cx="80" cy="142" r="15" fill="#ffffff33"/><text x="80" y="150" text-anchor="middle" font-size="19">⭐</text>
-      <circle cx="80" cy="56" r="42" fill="#ffd9b3"/>
-      <path d="M38 52a42 42 0 0 1 84 0l0-8a42 34 0 0 0-84 0z" fill="#5b3a1e"/>
-      <circle cx="42" cy="60" r="8" fill="#ffd9b3"/><circle cx="118" cy="60" r="8" fill="#ffd9b3"/>
-      <g class="eyesBlink"><circle cx="64" cy="60" r="5.5" fill="#222"/><circle cx="96" cy="60" r="5.5" fill="#222"/>
-      <circle cx="66" cy="58" r="1.8" fill="#fff"/><circle cx="98" cy="58" r="1.8" fill="#fff"/></g>
-      <circle cx="52" cy="74" r="7" fill="#f4a26188"/><circle cx="108" cy="74" r="7" fill="#f4a26188"/>
-      <ellipse class="mouth" cx="80" cy="78" rx="10" ry="7" fill="#7a2e2e"/>
-    </svg></div>
-  </div>
-  <div id="guard" class="char">
-    <div class="bob"><svg viewBox="0 0 160 250">
-      <g class="legL"><rect x="52" y="168" width="24" height="62" rx="10" fill="#1e293b"/><rect x="44" y="224" width="36" height="15" rx="7" fill="#0f172a"/></g>
-      <g class="legR"><rect x="84" y="168" width="24" height="62" rx="10" fill="#273549"/><rect x="80" y="224" width="36" height="15" rx="7" fill="#0f172a"/></g>
-      <g class="armR"><rect x="123" y="102" width="21" height="66" rx="10" fill="#1d4e89" transform="rotate(-9 134 108)"/><circle cx="141" cy="168" r="11" fill="#f2c79b"/></g>
-      <rect x="38" y="96" width="84" height="86" rx="18" fill="#1d4e89"/>
-      <rect x="74" y="96" width="12" height="86" fill="#163a66"/>
-      <circle cx="80" cy="116" r="4" fill="#ffd94d"/><circle cx="80" cy="136" r="4" fill="#ffd94d"/><circle cx="80" cy="156" r="4" fill="#ffd94d"/>
-      <rect x="38" y="168" width="84" height="14" fill="#0f172a"/><rect x="70" y="170" width="20" height="10" rx="3" fill="#ffd94d"/>
-      <text x="50" y="128" font-size="20">⭐</text>
-      <rect x="94" y="112" width="24" height="13" rx="3" fill="#ffd94d"/><text x="106" y="122" text-anchor="middle" font-size="8" font-weight="900" fill="#5b3a1e">SATPAM</text>
-      <g class="armL"><rect x="16" y="102" width="21" height="66" rx="10" fill="#1d4e89" transform="rotate(9 26 108)"/><circle cx="19" cy="168" r="11" fill="#f2c79b"/></g>
-      <circle cx="80" cy="56" r="42" fill="#f2c79b"/>
-      <circle cx="42" cy="60" r="8" fill="#f2c79b"/><circle cx="118" cy="60" r="8" fill="#f2c79b"/>
-      <path d="M36 44a44 40 0 0 1 88 0l0 4-88 0z" fill="#163a66"/>
-      <rect x="30" y="42" width="100" height="11" rx="5.5" fill="#0f2a4a"/>
-      <circle cx="80" cy="26" r="10" fill="#ffd94d"/><text x="80" y="32" text-anchor="middle" font-size="13">⭐</text>
-      <g class="eyesBlink"><rect x="44" y="54" width="30" height="15" rx="7" fill="#111"/><rect x="86" y="54" width="30" height="15" rx="7" fill="#111"/>
-      <rect x="72" y="58" width="16" height="5" fill="#111"/><rect x="49" y="57" width="11" height="4" rx="2" fill="#ffffff66"/><rect x="91" y="57" width="11" height="4" rx="2" fill="#ffffff66"/></g>
-      <path d="M60 84q20 9 40 0l-3 9q-17 6-34 0z" fill="#3d2712"/>
-      <ellipse class="mouth" cx="80" cy="88" rx="9" ry="6" fill="#7a2e2e"/>
-    </svg></div>
-  </div>
-  <div id="bubbleVisitor" class="bubble"><small id="bvName">@penonton</small><span id="bvText"></span></div>
-  <div id="bubbleGuard" class="bubble"><small>🛡️ PAK SATPAM</small><span id="bgText"></span></div>
-  <div id="flash"></div>
-  <div id="stamp">DITERIMA</div>
-  <div id="debugBox" style="position:absolute;left:12px;right:12px;bottom:64px;z-index:20;background:#000d;border:1.5px solid #ffd94d;border-radius:12px;padding:10px 12px;font-size:11px;line-height:1.5;word-break:break-all;display:none;max-height:300px;overflow:auto"></div>
-  
-  <div id="soundboard">
-    <button data-snd="cheer" title="Sorak">🎉</button>
-    <button data-snd="drum" title="Drumroll">🥁</button>
-    <button data-snd="siren" title="Sirene">🚨</button>
-    <button data-snd="laugh" title="Ketawa">😂</button>
-    <button data-snd="boo" title="Boo">👎</button>
-    <button data-snd="ding" title="Ding">🔔</button>
-  </div>
 
-  <div id="queueBar">Antrean: <b id="queueText">kosong — komentar alasanmu!</b></div>
-</div></div>
-<div id="setup">
+<nav>
+  <div class="wrap nav-in">
+    <a class="brand" href="#atas">
+      <svg class="dia" viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="7" width="18" height="18" rx="4" transform="rotate(45 16 16)" fill="#ff6a1a"/><rect x="12" y="12" width="8" height="8" rx="2" transform="rotate(45 16 16)" fill="#1fd6c1"/></svg>
+      <span>LightV Preset<small>Alight Motion Studio</small></span>
+    </a>
+    <div class="nav-links">
+      <a href="#backend">Ekspor Preset</a>
+      <a href="#alat">Alat Lain</a>
+      <a href="#panduan">Panduan</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="atas">
+  <div class="wrap hero-in">
+    <span class="kicker">◆ Ekspor Preset Alight Motion</span>
+    <h1>Tempel link preset, <span class="hl">ekspor</span> jadi MP4 lewat <span class="hl2">panel</span>.</h1>
+    <p class="lede">Cara pakainya cukup: tempel link preset 5MB atau unggah file .xml, Resolve, lalu Render/Export memakai backend panelmu. Belum punya link presetnya? Cari dari TikTok lewat satu tombol ini.</p>
+    <div class="hero-row">
+      <button class="btn" id="cariToggle" type="button" aria-expanded="false" aria-controls="cari">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        Cari Preset di TikTok
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <span class="be-status checking" id="heroBeStatus"><span class="be-dot"></span><span id="heroBeText">Memeriksa backend panel…</span></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<!-- ============ CARI PRESET ============ -->
+<section id="cari" class="fold-panel" hidden aria-label="Cari preset dari TikTok">
+  <div class="sec-head">
+    <span class="step-tag">Pencarian preset</span>
+    <h2>Cari preset dari link TikTok</h2>
+    <p>Tempel link video TikTok-nya. Web ini membaca judul dan caption publik videonya, lalu memanen semua link preset yang tersembunyi di sana. Untuk komentar, salin teks komentarnya dan tempel di kotak kedua — semua link preset, Drive, dan shortlink akan dipisahkan otomatis.</p>
+  </div>
   <div class="card">
-    <div class="logo">🛡️🏙️</div>
-    <h2>SATPAM <span class="hl">KOTA</span></h2>
-    <p>Studio live interaktif. Isi sekali saja — tersimpan hanya di HP ini.<br>Setelah mulai, layar ini yang kamu screen-share di TikTok.</p>
-    <label>USERNAME TIKTOK YANG LIVE</label>
-    <input id="cfgUser" placeholder="lightvstore" autocomplete="off">
-    <label>API KEY EULER STREAM (BACA CHAT)</label>
-    <input id="cfgEuler" type="password" placeholder="key dari eulerstream.com" autocomplete="off">
-    <label>API KEY GEMINI (OTAK AI SATPAM, BOLEH KOSONG)</label>
-    <input id="cfgGemini" type="password" placeholder="key dari aistudio.google.com" autocomplete="off">
-    <label>URL PROXY SUARA ARDI (CLOUDFLARE WORKER)</label>
-    <input id="cfgProxy" placeholder="https://satpam-ardi.lightevil96.workers.dev" autocomplete="off">
-    <button id="testVoice" style="width:100%;margin-top:10px;border:1.5px solid #ffffff40;cursor:pointer;border-radius:12px;padding:11px;background:transparent;color:#ffd94d;font-weight:800;font-size:15px">🔊 TES SUARA SATPAM</button>
-    <button id="startBtn">▶ MULAI STUDIO</button>
-    <p id="setupStatus"></p>
-    <p class="tips">Tips: nyalakan mode Jangan Ganggu, kunci rotasi layar, dan jangan buka aplikasi lain selama screen-share.</p>
+    <label class="f" for="ttUrl">Link video TikTok</label>
+    <div class="input-row">
+      <input type="url" id="ttUrl" placeholder="https://vt.tiktok.com/… atau https://www.tiktok.com/@user/video/…" autocomplete="off">
+      <button class="btn primary" id="ttGo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        Cari presetnya</button>
+    </div>
+    <p class="hint">Contoh format: <span class="mono">vt.tiktok.com/ZSGNaL7fw/</span> atau link video penuh dari tombol Bagikan → Salin tautan.</p>
+    <div class="status" id="ttStatus" role="status"></div>
+
+    <div class="video-card" id="videoCard">
+      <img id="vcThumb" alt="Thumbnail video TikTok">
+      <div>
+        <div class="vt" id="vcTitle"></div>
+        <div class="va" id="vcAuthor"></div>
+        <div class="export-row" style="margin-top:10px">
+          <a class="btn small" id="vcOpen" href="#" target="_blank" rel="noopener">Buka videonya</a>
+          <a class="btn small" id="vcSearchPreset" href="#" target="_blank" rel="noopener">Cari preset kreator ini</a>
+          <a class="btn small" id="vcSearchGoogle" href="#" target="_blank" rel="noopener">Cari di Google</a>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub-h">Caption &amp; komentar</h3>
+    <label class="f" for="pasteText">Tempel caption atau komentar di sini</label>
+    <textarea id="pasteText" placeholder="Tempel teks caption / komentar yang berisi link preset…&#10;Misal: presetnya di alightcreative.com/… jangan lupa follow ya"></textarea>
+    <div class="export-row">
+      <button class="btn teal" id="scanBtn">Pindai link preset</button>
+      <button class="btn" id="pasteBtn">Tempel dari clipboard</button>
+      <button class="btn" id="clearScanBtn">Bersihkan</button>
+    </div>
+    <p class="hint">Cara ambil komentar: buka videonya di TikTok → tahan komentar yang berisi link → Salin → tempel di kotak ini. Ulangi untuk beberapa komentar, pindai sekali saja.</p>
+
+    <div class="found" id="foundBox">
+      <div class="found-head">
+        <h3>Link yang ketemu</h3>
+        <span class="count-badge" id="foundCount">0</span>
+        <span style="flex:1"></span>
+        <button class="btn small" id="copyAllBtn">Salin semua</button>
+        <button class="btn small" id="dlLinksBtn">Unduh .txt</button>
+      </div>
+      <div id="foundList"></div>
+    </div>
   </div>
+</section>
 </div>
+
+
+<main class="wrap">
+
+<!-- ============ BACKEND & RENDER ============ -->
+<section id="backend">
+  <div class="sec-head">
+    <span class="step-tag">Alur utama — ekspor lewat panel</span>
+    <h2>Backend &amp; Render</h2>
+    <p>Tempel link preset 5MB atau unggah file .xml proyek, Resolve untuk memeriksa isinya, lalu Render/Export jadi MP4 lewat backend panelmu.</p>
+  </div>
+  <ol class="steps" aria-label="Cara pakai">
+    <li><span class="step-num">1</span><div><b>Tempel link preset atau unggah .xml</b><span>Link share 5MB alightcreative.com, atau file proyek .xml.</span></div></li>
+    <li><span class="step-num">2</span><div><b>Resolve</b><span>Periksa isi presetnya sebelum render.</span></div></li>
+    <li><span class="step-num">3</span><div><b>Render / Export lewat panel</b><span>Backend URL sudah terisi, pilih kualitas, unduh MP4-nya.</span></div></li>
+  </ol>
+  <div class="card">
+    <label class="f" for="backendUrl">Backend URL</label>
+    <div class="input-row">
+      <input type="url" id="backendUrl" value="https://sleeping-increased-apart-developer.trycloudflare.com" placeholder="https://…trycloudflare.com · kosong = mode lokal XML saja" autocomplete="off">
+      <button class="btn" id="beCheckBtn">Cek status</button>
+    </div>
+    <p class="hint">Sudah terisi alamat tunnel backend panel yang sedang hidup, dan statusnya dicek otomatis saat halaman dibuka — langsung bisa dicoba tanpa isi-isi dulu. URL tunnel berubah tiap server di-restart: ganti kolom ini dengan URL baru dari log Console panel, atau buka halaman ini dengan <span class="mono">?backend=&lt;url-tunnel-baru&gt;</span> di belakang alamatnya. URL hanya dipakai di sesi ini dan tidak disimpan.</p>
+    <p style="margin:16px 0 0"><span class="be-status checking" id="beStatus"><span class="be-dot"></span><span id="beStatusText">Memeriksa backend panel…</span></span></p>
+
+    <div class="offline-note" id="beOfflineNote"><b>Backend panel belum online — Render/Export belum bisa jalan.</b><br>Periksa Backend URL di atas (URL tunnel berubah tiap server di-restart — ambil yang baru dari log Console panel, atau buka halaman ini dengan <span class="mono">?backend=&lt;url-tunnel-baru&gt;</span>). Selama backend kosong atau offline, paket preset dari link (termasuk “5MB”) tidak diunduh; file .xml tetap bisa dibaca lokal lewat Resolve, tapi render MP4-nya tetap lewat panel.</div>
+
+
+    <h3 class="sub-h">Sumber preset</h3>
+    <label class="f" for="resolveUrl">Tempel link preset 5MB / share</label>
+    <input type="url" id="resolveUrl" placeholder="https://alightcreative.com/am/share/u/…/p/… atau https://alight.link/…" autocomplete="off">
+    <div class="source-or" aria-hidden="true"><span>atau</span></div>
+    <label class="f" for="mainXmlInput">Unggah file .xml proyek</label>
+    <div class="input-row">
+      <input type="file" id="mainXmlInput" accept=".xml,text/xml,application/xml" style="flex:1 1 280px">
+      <button class="btn hidden" id="mainXmlClear" type="button">Hapus .xml</button>
+    </div>
+    <div class="xml-source hidden" id="xmlSourceInfo" role="status"></div>
+    <div class="resolve-row">
+      <button class="btn primary" id="resolveBtn">Resolve</button>
+    </div>
+    <p class="hint">Dari link: backend panel mengunduh paket proyek asli dari link share, membuka ZIP-nya, dan mem-parse XML di dalamnya — hasil Resolve adalah isi file proyeknya, bukan tebakan dari URL. Dari file .xml: isinya dibaca di browser saat Resolve, lalu file-nya dikirim ke backend panel saat Render/Export.</p>
+    <div class="status" id="resolveStatus" role="status"></div>
+
+    <div id="resolveResult" class="hidden">
+      <h3 class="sub-h" id="resolveTitle" style="margin-top:22px"></h3>
+      <div class="stats" id="resolveStats"></div>
+
+      <h3 class="sub-h">Media di paket</h3>
+      <div class="list-rows" id="resolveMedia"></div>
+
+      <h3 class="sub-h">Slot foto/video</h3>
+      <div class="list-rows" id="resolveSlots"></div>
+
+      <h3 class="sub-h">Status musik / track audio</h3>
+      <div class="list-rows" id="resolveMusic"></div>
+      <p class="hint" id="resolveMusicNote"></p>
+
+      <h3 class="sub-h">Teks</h3>
+      <div class="list-rows" id="resolveAudioText"></div>
+
+      <h3 class="sub-h">Efek — dikenali backend</h3>
+      <div class="fx-chips" id="resolveFxOk"></div>
+      <h3 class="sub-h">Efek — sebagian / tidak dikenali</h3>
+      <div class="fx-chips" id="resolveFxNo"></div>
+      <p class="hint" id="resolveFxNote"></p>
+
+      <h3 class="sub-h">Isi paket ZIP</h3>
+      <div class="list-rows" id="resolveFiles"></div>
+      <div class="warn-box" id="resolveFidelity"></div>
+    </div>
+
+    <div class="fidelity-box"><b>Peringatan fidelity:</b> render backend adalah <b>aproksimasi FFmpeg, BUKAN 1:1 Alight Motion</b>. Efek shader/terenkripsi, efek grup kompleks, dan sebagian keyframe tidak direproduksi persis; teks digambar ulang dengan font sistem. Hasil MP4-nya nyata, tapi jangan klaim sama persis dengan render di aplikasi.</div>
+    <h3 class="sub-h">Render / Export MP4</h3>
+    <div class="grid3">
+      <div>
+        <label class="f" for="renderQuality">Kualitas</label>
+        <select id="renderQuality">
+          <option value="360p">360p — preview cepat</option>
+          <option value="720p" selected>720p — seimbang</option>
+          <option value="1080p">1080p — penuh, paling lama</option>
+        </select>
+      </div>
+      <div>
+        <label class="f" for="renderFps">FPS render (opsional)</label>
+        <select id="renderFps">
+          <option value="">Ikut FPS preset</option>
+          <option value="24">24 fps</option>
+          <option value="30">30 fps</option>
+          <option value="60">60 fps</option>
+        </select>
+      </div>
+      <div>
+        <label class="f">Job</label>
+        <button class="btn primary" id="renderBtn" style="width:100%">Render / Export</button>
+      </div>
+    </div>
+    <div id="musicUploadWrap">
+      <h3 class="sub-h">Musik render (opsional)</h3>
+      <div class="grid2">
+        <div>
+          <label class="f" for="renderAudioFile">File musik (MP3/M4A/WAV/AAC/OGG)</label>
+          <input type="file" id="renderAudioFile" accept=".mp3,.m4a,.wav,.aac,.ogg,audio/mpeg,audio/mp4,audio/wav,audio/x-wav,audio/aac,audio/ogg" disabled>
+        </div>
+        <div>
+          <label class="f" for="renderAudioUrl">atau URL musik (opsional)</label>
+          <input type="url" id="renderAudioUrl" placeholder="https://…/musik.mp3" autocomplete="off" disabled>
+        </div>
+      </div>
+      <p class="hint" id="musicHint">Kolom musik nonaktif — musik butuh backend. Isi Backend URL dan pastikan statusnya online dulu, lalu unggah file musik atau isi URL musik di sini agar musik ikut ter-render.</p>
+    </div>
+    <div id="slotUploadWrap" class="hidden">
+      <h3 class="sub-h">Foto/video pengganti per slot (opsional)</h3>
+      <div id="slotUploads"></div>
+      <p class="hint">Slot yang dikosongkan memakai media bawaan paket. File slot asli preset umumnya tidak ikut dalam paket share, jadi tanpa pengganti render memakai video dasar dari paket bila ada.</p>
+    </div>
+    <div class="status" id="renderStatus" role="status"></div>
+
+    <div id="jobBox" class="hidden">
+      <div class="progress-track" role="progressbar" aria-label="Progres render" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="jobProgressTrack">
+        <div class="progress-fill" id="jobProgressFill"></div>
+      </div>
+      <div class="progress-meta">
+        <span>Status: <b id="jobState">—</b></span>
+        <span>Progres: <b id="jobPercent">0%</b></span>
+        <span>Waktu render: <b id="jobTime">0 dtk</b></span>
+        <span>ETA: <b id="jobEta">—</b></span>
+      </div>
+      <div id="jobResult" class="hidden">
+        <div class="stats" id="jobStats"></div>
+        <div class="audio-source-box" id="jobAudioBox">
+          <div class="src-label" id="jobAudioSource">Musik: —</div>
+          <div class="src-detail" id="jobAudioDetail"></div>
+          <div class="missing-audio hidden" id="jobMissingAudio"></div>
+        </div>
+        <h3 class="sub-h">Aproksimasi yang diterapkan</h3>
+        <div class="list-rows" id="jobApplied"></div>
+        <h3 class="sub-h">Tidak direproduksi</h3>
+        <div class="fx-chips" id="jobNotRepro"></div>
+        <div class="export-row">
+          <a class="btn primary" id="jobDownloadBtn" href="#" target="_blank" rel="noopener">Unduh MP4</a>
+        </div>
+        <h3 class="sub-h">Preview frame</h3>
+        <img class="frame-img" id="jobFrameImg" alt="Frame hasil render dari backend">
+        <div class="input-row" style="margin-top:12px">
+          <input type="number" id="frameT" min="0" step="0.5" value="1" aria-label="Detik frame yang diambil" style="flex:0 1 160px">
+          <button class="btn" id="frameBtn">Ambil frame di detik ini</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ALAT LAIN ============ -->
+<section id="alat">
+  <div class="sec-head">
+    <span class="step-tag">Alat lain</span>
+    <h2>Alat lain, dilipat</h2>
+    <p>Pratinjau, Studio XML, generator JJ, serta QR dan penyusun caption tetap ada di sini — buka hanya yang kamu butuhkan.</p>
+  </div>
+  <details class="tool-fold" id="fold-preview">
+    <summary>Pratinjau gaya preset</summary>
+    <div class="tool-body">
+      <div class="timeline" aria-hidden="true">
+        <div class="ruler" id="ruler"></div>
+        <div class="tracks" id="heroTracks">
+          <div class="playhead" id="heroPlayhead" style="left:0%"></div>
+          <div class="track"><div class="clip" style="left:0%;width:34%;background:#ff6a1a">Foto 1 · shake</div><div class="clip" style="left:36%;width:30%;background:#ffb37a">Foto 2 · zoom</div><div class="clip" style="left:68%;width:32%;background:#ff6a1a">Foto 3 · spin</div></div>
+          <div class="track"><div class="clip" style="left:2%;width:96%;background:#1fd6c1">Motion Blur + Tiles</div></div>
+          <div class="track"><div class="clip" style="left:8%;width:52%;background:#ffd60a">Teks lirik</div><div class="clip" style="left:64%;width:28%;background:#ffe873">Watermark</div></div>
+          <div class="track"><div class="clip" style="left:0%;width:100%;background:#8b7bff">Audio beat ♪</div></div>
+        </div>
+      </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="beat-dot" id="beatDot"></div>
+        <canvas id="preview" width="540" height="960" aria-label="Pratinjau animasi preset"></canvas>
+      </div>
+      <div class="stage-tools">
+        <div class="chip-row" role="group" aria-label="Gaya efek pratinjau">
+          <button class="chip fx-style" data-style="shake" aria-pressed="true">JJ Shake</button>
+          <button class="chip fx-style" data-style="zoom" aria-pressed="false">Zoom Blur</button>
+          <button class="chip fx-style" data-style="spin" aria-pressed="false">Spin Whip</button>
+          <button class="chip fx-style" data-style="glitch" aria-pressed="false">RGB Glitch</button>
+        </div>
+        <div class="slider-row">
+          <label for="bpm">Tempo</label>
+          <input type="range" id="bpm" min="70" max="180" value="128">
+          <output id="bpmOut">128 BPM</output>
+        </div>
+        <div class="stage-actions">
+          <label class="btn small" for="photoInput" style="cursor:pointer">Pakai fotoku</label>
+          <input type="file" id="photoInput" accept="image/*" class="hidden">
+          <button class="btn small" id="playBtn" aria-pressed="true">Jeda</button>
+          <button class="btn small" id="snapBtn">Simpan frame PNG</button>
+        </div>
+        <p class="hint">Pratinjau gaya preset-nya. Foto yang kamu pilih hanya tampil di layar ini.</p>
+      </div>
+    </div>
+    </div>
+  </details>
+  <details class="tool-fold" id="fold-studio">
+    <summary>Studio XML — bedah &amp; ekspor .xml</summary>
+<!-- ============ STUDIO XML ============ -->
+<section id="studio">
+  <div class="sec-head">
+    <span class="step-tag">Alat lain — Studio XML</span>
+    <h2>Studio XML preset</h2>
+    <p>Buka file <span class="mono">.xml</span> preset Alight Motion untuk melihat kanvas, FPS, durasi, layer, dan efek di dalamnya. Ubah judul, teks, resolusi, dan FPS, lalu ekspor ulang jadi file preset baru yang siap diimpor.</p>
+  </div>
+  <div class="card">
+    <div class="drop" id="dropZone">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></svg>
+      <p>Seret file XML preset ke sini</p>
+      <p class="hint">atau</p>
+      <div class="export-row" style="justify-content:center;margin-top:12px">
+        <label class="btn primary" for="xmlInput" style="cursor:pointer">Pilih file .xml</label>
+        <input type="file" id="xmlInput" accept=".xml,text/xml,application/xml" class="hidden">
+        <button class="btn" id="sampleBtn">Coba preset contoh</button>
+      </div>
+    </div>
+    <div class="status" id="xmlStatus" role="status"></div>
+
+    <div id="xmlResult" class="hidden">
+      <div class="stats" id="xmlStats"></div>
+
+      <h3 class="sub-h">Timeline layer</h3>
+      <div id="layerBars"></div>
+
+      <h3 class="sub-h">Efek yang dipakai</h3>
+      <div class="fx-chips" id="fxChips"></div>
+
+      <div class="warn-box" id="xmlWarn"></div>
+
+      <h3 class="sub-h">Ubah sebelum ekspor</h3>
+      <div class="grid3">
+        <div>
+          <label class="f" for="editTitle">Judul proyek</label>
+          <input type="text" id="editTitle">
+        </div>
+        <div>
+          <label class="f" for="editCanvas">Kanvas</label>
+          <select id="editCanvas">
+            <option value="">Tetap seperti aslinya</option>
+            <option value="1080x1920">1080 × 1920 — vertikal 9:16</option>
+            <option value="720x1280">720 × 1280 — vertikal ringan</option>
+            <option value="1080x1350">1080 × 1350 — potret 4:5</option>
+            <option value="1080x1080">1080 × 1080 — kotak 1:1</option>
+            <option value="1920x1080">1920 × 1080 — horizontal 16:9</option>
+          </select>
+        </div>
+        <div>
+          <label class="f" for="editFps">FPS</label>
+          <select id="editFps">
+            <option value="">Tetap seperti aslinya</option>
+            <option value="24">24 fps — sinematik</option>
+            <option value="30">30 fps — standar</option>
+            <option value="60">60 fps — mulus JJ</option>
+          </select>
+        </div>
+      </div>
+      <p class="hint">Mengubah kanvas ikut menskalakan posisi layer secara proporsional supaya komposisinya tidak berantakan.</p>
+
+      <div id="textEditsWrap">
+        <h3 class="sub-h">Teks di dalam preset</h3>
+        <div id="textEdits"></div>
+      </div>
+
+      <div class="export-row">
+        <button class="btn primary" id="exportXmlBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          Ekspor XML preset</button>
+        <button class="btn" id="copyXmlBtn">Salin XML</button>
+        <button class="btn" id="exportJsonBtn">Ringkasan JSON</button>
+        <button class="btn" id="exportTxtBtn">Ringkasan TXT</button>
+      </div>
+      <p class="hint">File hasil ekspor diimpor di Alight Motion lewat menu proyek → Impor, atau kirim ke HP lalu buka dengan Alight Motion.</p>
+    </div>
+  </div>
+</section>
+  </details>
+  <details class="tool-fold" id="fold-buat">
+    <summary>Buat preset JJ dari nol</summary>
+<!-- ============ BUAT PRESET ============ -->
+<section id="buat">
+  <div class="sec-head">
+    <span class="step-tag">Alat lain — generator JJ</span>
+    <h2>Buat preset JJ dari nol</h2>
+    <p>Pilih gaya geraknya, atur tempo dan jumlah slot foto, lalu unduh file XML-nya. Di Alight Motion, ganti tiap slot <b>Foto 1, Foto 2, …</b> dengan fotomu — keyframe shake, zoom, dan spin-nya sudah terpasang mengikuti beat.</p>
+  </div>
+  <div class="card">
+    <label class="f">Gaya gerakan</label>
+    <div class="style-grid" id="genStyles">
+      <button class="style-card" data-gen="shake" aria-pressed="true"><b>JJ Shake</b><span>Goyang kiri-kanan cepat di tiap beat, klasik jedag-jedug.</span></button>
+      <button class="style-card" data-gen="zoom" aria-pressed="false"><b>Zoom Punch</b><span>Foto menyentak membesar tiap beat lalu kembali.</span></button>
+      <button class="style-card" data-gen="spin" aria-pressed="false"><b>Spin Whip</b><span>Putaran miring bolak-balik, terasa seperti whip pan.</span></button>
+      <button class="style-card" data-gen="bounce" aria-pressed="false"><b>Bounce Beat</b><span>Melompat naik-turun mengikuti ketukan lagu.</span></button>
+    </div>
+
+    <div class="grid3" style="margin-top:20px">
+      <div>
+        <label class="f" for="genName">Nama preset</label>
+        <input type="text" id="genName" value="Preset JJ LightV">
+      </div>
+      <div>
+        <label class="f" for="genCanvas">Kanvas</label>
+        <select id="genCanvas">
+          <option value="1080x1920" selected>1080 × 1920 — 9:16</option>
+          <option value="720x1280">720 × 1280 — 9:16 ringan</option>
+          <option value="1080x1350">1080 × 1350 — 4:5</option>
+          <option value="1080x1080">1080 × 1080 — 1:1</option>
+          <option value="1920x1080">1920 × 1080 — 16:9</option>
+        </select>
+      </div>
+      <div>
+        <label class="f" for="genFps">FPS</label>
+        <select id="genFps">
+          <option value="30">30 fps</option>
+          <option value="60" selected>60 fps</option>
+          <option value="24">24 fps</option>
+        </select>
+      </div>
+      <div>
+        <label class="f" for="genSlots">Jumlah slot foto</label>
+        <input type="number" id="genSlots" min="1" max="12" value="4">
+      </div>
+      <div>
+        <label class="f" for="genBeats">Beat per foto</label>
+        <input type="number" id="genBeats" min="1" max="16" value="4">
+      </div>
+      <div>
+        <label class="f" for="genBpm">Tempo lagu (BPM)</label>
+        <input type="number" id="genBpm" min="60" max="200" value="128">
+      </div>
+      <div>
+        <label class="f" for="genText">Teks di preset (boleh kosong)</label>
+        <input type="text" id="genText" value="jedag jedug">
+      </div>
+      <div>
+        <label class="f" for="genColor">Warna latar slot</label>
+        <div class="color-row">
+          <input type="color" id="genColor" value="#ff6a1a">
+          <span class="hint" style="margin:0">Warna slot sebelum diganti foto.</span>
+        </div>
+      </div>
+      <div>
+        <label class="f">Perkiraan durasi</label>
+        <input type="text" id="genDur" readonly value="—">
+      </div>
+    </div>
+
+    <div class="export-row">
+      <button class="btn primary" id="genDownloadBtn">Unduh preset XML</button>
+      <button class="btn" id="genPreviewBtn">Lihat isi XML</button>
+      <button class="btn" id="genToStudioBtn">Bedah di Studio XML</button>
+    </div>
+    <pre class="code hidden" id="genCode" aria-label="Isi XML preset yang dibuat"></pre>
+  </div>
+</section>
+  </details>
+  <details class="tool-fold" id="fold-bagikan">
+    <summary>Link preset, QR, dan caption</summary>
+<!-- ============ BAGIKAN ============ -->
+<section id="bagikan">
+  <div class="sec-head">
+    <span class="step-tag">Alat lain — QR &amp; caption</span>
+    <h2>Link preset, QR, dan caption</h2>
+    <p>Sudah dapat link preset dari alightcreative.com? Periksa formatnya, buat QR code untuk dibagikan, dan susun caption TikTok yang rapi supaya orang gampang menemukan presetmu.</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <label class="f" for="shareUrl">Link preset</label>
+      <input type="url" id="shareUrl" placeholder="https://alightcreative.com/am/share/…">
+      <div class="status" id="shareStatus" role="status"></div>
+      <div class="export-row">
+        <button class="btn teal" id="qrBtn">Buat QR code</button>
+        <button class="btn" id="shareCopyBtn">Salin link</button>
+        <a class="btn" id="shareOpenBtn" href="#" target="_blank" rel="noopener">Buka link</a>
+      </div>
+      <p class="hint">QR memudahkan penonton membuka preset dari layar lain tanpa mengetik link panjang.</p>
+      <div class="offline-note" id="shareOfflineNote"><b>Periksa format link &amp; buat QR — file preset dibuka di aplikasi Alight Motion.</b><br>Backend belum online, jadi bagian ini hanya memeriksa pola URL. Isi paket preset tidak dibaca di sini; untuk membaca isinya, sambungkan backend lalu pakai Resolve.</div>
+    </div>
+    <div class="qr-box" id="qrBox">
+      <div id="qrTarget"></div>
+      <p class="hint" id="qrHint">QR code akan muncul di sini.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3 style="margin:0 0 14px">Penyusun caption TikTok</h3>
+    <div class="grid3">
+      <div>
+        <label class="f" for="capTitle">Judul video</label>
+        <input type="text" id="capTitle" value="Preset JJ terbaru, tinggal ganti foto">
+      </div>
+      <div>
+        <label class="f" for="capUser">Username kamu</label>
+        <input type="text" id="capUser" placeholder="@username">
+      </div>
+      <div>
+        <label class="f" for="capTags">Hashtag tambahan</label>
+        <input type="text" id="capTags" value="#jj #jedagjedug">
+      </div>
+    </div>
+    <label class="f" for="capOut" style="margin-top:18px">Caption jadi</label>
+    <textarea id="capOut" readonly></textarea>
+    <div class="export-row">
+      <button class="btn primary" id="capCopyBtn">Salin caption</button>
+    </div>
+  </div>
+</section>
+  </details>
+</section>
+
+<!-- ============ PANDUAN ============ -->
+<section id="panduan">
+  <div class="sec-head">
+    <span class="step-tag">Panduan singkat</span>
+    <h2>Cara pakainya, dari nemu sampai render</h2>
+  </div>
+  <details open>
+    <summary>Menemukan link preset yang disembunyikan kreator</summary>
+    <ol>
+      <li>Tekan tombol <b>Cari Preset di TikTok</b> di atas, lalu tempel link videonya — caption publiknya langsung dipindai.</li>
+      <li>Kalau belum ketemu, buka kolom komentar di TikTok dan cari komentar yang disematkan (pinned) atau balasan kreator: biasanya link preset ada di sana.</li>
+      <li>Tahan komentar itu → <b>Salin</b> → tempel ke kotak <b>Caption &amp; komentar</b> → <b>Pindai link preset</b>.</li>
+      <li>Link <span class="mono">alightcreative.com</span> adalah preset resminya. Link Drive/MediaFire biasanya berisi file <span class="mono">.xml</span> — unduh, lalu bedah di Studio XML sebelum dipakai.</li>
+      <li>Shortlink (bit.ly, s.id, dan sejenisnya) buka dulu untuk memastikan tujuan akhirnya, jangan asal impor file dari sumber tak dikenal.</li>
+    </ol>
+  </details>
+  <details>
+    <summary>Memakai preset di Alight Motion</summary>
+    <ol>
+      <li><b>Dari link:</b> ketuk link alightcreative.com, pilih buka dengan Alight Motion, lalu simpan sebagai proyek baru.</li>
+      <li><b>Dari file XML:</b> kirim file-nya ke HP, buka dengan Alight Motion, atau impor dari menu proyek.</li>
+      <li>Ganti slot foto: ketuk layer foto → <b>Ganti media</b> → pilih fotomu. Ulangi untuk tiap slot.</li>
+      <li>Sesuaikan audio: impor lagu, geser bookmark beat preset agar pas dengan ketukan lagumu.</li>
+      <li>Ekspor video: 1080 × 1920, 60 fps untuk JJ yang mulus; turunkan ke 720 × 1280 kalau HP terasa berat.</li>
+    </ol>
+  </details>
+  <details>
+    <summary>Preset terasa patah-patah atau blur-nya hilang</summary>
+    <ul>
+      <li><b>Patah-patah:</b> naikkan FPS proyek ke 60 sebelum ekspor, dan pastikan foto sumber tidak terlalu besar (maksimal sekitar 2000 px sisi terpanjang).</li>
+      <li><b>Motion blur hilang:</b> efek blur butuh gerakan antar-frame; kalau FPS diturunkan ke 24, blur ikut melemah. Kembalikan ke 60 fps.</li>
+      <li><b>Foto kepotong:</b> atur mode isi layer ke <b>Fill</b> dan geser posisi fotonya, atau ganti kanvas preset di Studio XML pada bagian Alat lain.</li>
+      <li><b>Efek tidak muncul:</b> sebagian efek adalah fitur premium Alight Motion; preset tetap terbuka, tetapi efeknya terkunci sampai berlangganan.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>Menghormati kreator preset</summary>
+    <ul>
+      <li>Kalau kreator menulis “jangan reupload preset”, pakai untuk videomu saja dan cantumkan kreditnya di caption.</li>
+      <li>Jangan menjual ulang preset gratis orang lain. Kalau mau berbagi, bagikan link asli dari kreatornya.</li>
+    </ul>
+  </details>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <span><b style="color:var(--ink)">LightV</b> · lightv.web.id — studio preset Alight Motion</span>
+    <span>File XML dan foto lokal diproses di browser kamu. Resolve &amp; render hanya berjalan bila Backend URL kamu isi — rendernya aproksimasi FFmpeg, bukan 1:1 Alight Motion.</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
 <script>
-const $ = id => document.getElementById(id);
-const bColors = ["#f4a261","#e9c46a","#90caf9","#a7c957","#ef8fb5","#8ecae6","#c3a6e8"];
-let bx = -6, bi = 0;
-while (bx < 1600) {
-  const w = 46 + Math.random()*38, h = 96 + Math.random()*104;
-  if (bx + w > 712 && bx < 888) { bx += w + 9; continue; }
-  const d = document.createElement("div"); d.className = "bld";
-  d.style.cssText = `left:${bx}px;width:${w}px;height:${h}px;background:${bColors[bi++ % bColors.length]}`;
-  $("city").appendChild(d); bx += w + 9;
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
 }
+function setStatus(id, msg, kind){
+  var el = $(id); el.textContent = msg || "";
+  el.className = "status" + (msg ? " show " + (kind || "info") : "");
+}
+function download(name, content, type){
+  var blob = new Blob([content], {type: type || "text/plain;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+}
+function copyText(text, okMsg){
+  function done(){ toast(okMsg || "Tersalin."); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch(e){ toast("Gagal menyalin, salin manual ya."); }
+    ta.remove();
+  }
+}
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function slugName(s){ return (s || "preset").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"") || "preset"; }
 
-/* ================= SOUNDBOARD (WebAudio, tanpa file) ================= */
-let AC = null;
-function ac() { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; }
-function tone(f, dur, type, gain, slideTo, delay) {
-  try {
-    const c = ac(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime + (delay || 0);
-    o.type = type || "sine"; o.frequency.setValueAtTime(f, t);
-    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
-    g.gain.setValueAtTime(gain || .18, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .02);
-  } catch (e) {}
-}
-function noise(dur, gain, freq, delay) {
-  try {
-    const c = ac(), t = c.currentTime + (delay || 0);
-    const buf = c.createBuffer(1, c.sampleRate * dur, c.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-    const src = c.createBufferSource(); src.buffer = buf;
-    const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq || 1200;
-    const g = c.createGain(); g.gain.value = gain || .2;
-    src.connect(f).connect(g).connect(c.destination); src.start(t);
-  } catch (e) {}
-}
-const SND = {
-  pop:   () => tone(520, .12, "sine", .15, 980),
-  ding:  () => { tone(1318, .5, "sine", .2); tone(1760, .7, "sine", .12, null, .07); },
-  stamp: () => { tone(120, .22, "sine", .5, 45); noise(.12, .25, 300); },
-  cheer: () => { [523,659,784,1046].forEach((f,i)=>tone(f,.32,"triangle",.2,null,i*.09)); noise(.9,.16,1600,.05); noise(.9,.12,2400,.15); },
-  boo:   () => { tone(220, .55, "sawtooth", .1, 165); tone(208, .6, "sawtooth", .09, 150, .08); },
-  wah:   () => { [392,370,349,311].forEach((f,i)=>tone(f,.3,"triangle",.16,f*.94,i*.26)); },
-  drum:  () => { for (let i=0;i<22;i++) noise(.05,.13,900,i*.055); noise(.25,.3,500,1.25); },
-  siren: () => { for (let i=0;i<3;i++){ tone(700,.22,"triangle",.16,1150,i*.44); tone(1150,.22,"triangle",.16,700,i*.44+.22);} },
-  laugh: () => { for (let i=0;i<5;i++) tone(620-i*40,.1,"square",.05,480-i*30,i*.13); },
-  gate:  () => { tone(90,.8,"sawtooth",.05,60); noise(.7,.05,420); },
-  kick:  () => { tone(160,.18,"sine",.4,50); tone(900,.35,"sine",.08,1800,.05); },
+/* ================= hero ruler ================= */
+(function(){
+  var ruler = $("ruler"), html = "";
+  for (var i = 0; i <= 10; i++){
+    var pct = i * 10;
+    html += '<span style="left:' + pct + '%">' + (i * 0.5).toFixed(1) + 's</span><i style="left:' + pct + '%"></i>';
+  }
+  ruler.innerHTML = html;
+})();
+
+/* ================= canvas preview ================= */
+var preview = {
+  style: "shake", bpm: 128, playing: true, img: null, start: performance.now(), lastBeat: -1
 };
-document.querySelectorAll("#soundboard button").forEach(b => {
-  b.onclick = () => { const f = SND[b.dataset.snd]; if (f) f();
-    const G = $("guard"); G.classList.add(b.dataset.snd === "boo" ? "stop" : "welcome");
-    setTimeout(() => G.classList.remove("stop","welcome"), 1400); };
+var canvas = $("preview"), ctx = canvas.getContext("2d");
+function drawPlaceholder(w, h, t){
+  var g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, "#2a1608"); g.addColorStop(.55, "#14161f"); g.addColorStop(1, "#06231f");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  var cols = ["#ff6a1a", "#1fd6c1", "#ffd60a", "#ff4d7e", "#8b7bff"];
+  for (var i = 0; i < 5; i++){
+    var x = w * (0.18 + 0.16 * i), y = h * (0.30 + 0.11 * Math.sin(t / 700 + i * 1.4));
+    ctx.save(); ctx.translate(x, y); ctx.rotate(t / 1600 + i);
+    ctx.fillStyle = cols[i]; ctx.globalAlpha = .9;
+    var s = 34 + 10 * Math.sin(t / 500 + i);
+    ctx.fillRect(-s/2, -s/2, s, s); ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#f4f5f9"; ctx.textAlign = "center";
+  ctx.font = "800 44px 'Plus Jakarta Sans', sans-serif";
+  ctx.fillText("JJ PRESET", w/2, h * 0.62);
+  ctx.font = "600 24px 'JetBrains Mono', monospace"; ctx.fillStyle = "#9aa1b5";
+  ctx.fillText("ganti dengan fotomu", w/2, h * 0.62 + 42);
+}
+function drawCover(img, w, h){
+  var scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  var dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+  ctx.drawImage(img, (w - dw)/2, (h - dh)/2, dw, dh);
+}
+function frame(now){
+  requestAnimationFrame(frame);
+  if (!preview.playing) return;
+  var w = canvas.width, h = canvas.height;
+  var beatMs = 60000 / preview.bpm;
+  var elapsed = now - preview.start;
+  var beat = Math.floor(elapsed / beatMs);
+  var phase = (elapsed % beatMs) / beatMs;           /* 0..1 in current beat */
+  var punch = Math.pow(1 - phase, 2.2);               /* strong right on the beat */
+  if (beat !== preview.lastBeat){
+    preview.lastBeat = beat;
+    var dot = $("beatDot"); dot.classList.add("on");
+    setTimeout(function(){ dot.classList.remove("on"); }, 110);
+  }
+  var loopPct = ((elapsed % (beatMs * 10)) / (beatMs * 10)) * 100;
+  $("heroPlayhead").style.left = loopPct + "%";
+
+  ctx.save();
+  ctx.fillStyle = "#0a0b0f"; ctx.fillRect(0, 0, w, h);
+  var dir = (beat % 2 === 0) ? 1 : -1;
+  var scale = 1.06, rot = 0, dx = 0, dy = 0;
+  if (preview.style === "shake"){
+    dx = dir * 26 * punch; rot = dir * 0.035 * punch; scale = 1.08 + 0.05 * punch;
+  } else if (preview.style === "zoom"){
+    scale = 1.05 + 0.28 * punch;
+  } else if (preview.style === "spin"){
+    rot = dir * 0.16 * punch; scale = 1.14 + 0.06 * punch; dx = dir * 14 * punch;
+  } else if (preview.style === "glitch"){
+    dx = dir * 10 * punch; scale = 1.07;
+  }
+  function drawLayer(alpha, ox, oy, extraScale, filter){
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    if (filter) { try { ctx.filter = filter; } catch(e){} }
+    ctx.translate(w/2 + dx + ox, h/2 + dy + oy);
+    ctx.rotate(rot);
+    ctx.scale(scale * extraScale, scale * extraScale);
+    ctx.translate(-w/2, -h/2);
+    if (preview.img) drawCover(preview.img, w, h); else drawPlaceholder(w, h, elapsed);
+    ctx.restore();
+  }
+  /* ghost trail = motion blur feel */
+  drawLayer(0.22, -dx * 1.6, -dy * 1.6, 1.015);
+  drawLayer(0.35, -dx * 0.8, -dy * 0.8, 1.007);
+  if (preview.style === "glitch" && punch > 0.35){
+    drawLayer(0.55, -16 * punch, 0, 1, "hue-rotate(90deg) saturate(3)");
+    drawLayer(0.55, 16 * punch, 0, 1, "hue-rotate(-90deg) saturate(3)");
+  }
+  drawLayer(1, 0, 0, 1);
+  /* beat vignette flash */
+  ctx.fillStyle = "rgba(255,214,10," + (0.10 * punch).toFixed(3) + ")";
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+}
+requestAnimationFrame(frame);
+
+document.querySelectorAll(".fx-style").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    document.querySelectorAll(".fx-style").forEach(function(b){ b.setAttribute("aria-pressed", "false"); });
+    btn.setAttribute("aria-pressed", "true");
+    preview.style = btn.getAttribute("data-style");
+    preview.start = performance.now(); preview.lastBeat = -1;
+  });
 });
-
-/* ================= PENGUNJUNG ACAK ================= */
-const SKINS = ["#ffd9b3","#f2c79b","#e0ac69","#c68642","#8d5524","#ffdbac"];
-const SHIRTS = ["#e76f51","#2a9d8f","#4361ee","#f72585","#7209b7","#fb8500","#06d6a0","#118ab2","#ef476f","#ffd166"];
-const HAIRS = ["#222","#5b3a1e","#8a5a33","#c68642","#e9c46a","#b5651d","#6a4c93","#1982c4"];
-const pick = a => a[Math.floor(Math.random()*a.length)];
-function visitorSVG() {
-  const skin = pick(SKINS), shirt = pick(SHIRTS), hair = pick(HAIRS), pants = pick(["#33415c","#22223b","#4a4e69","#5f0f40","#0f4c5c"]);
-  const style = Math.floor(Math.random()*6);
-  const emblem = pick(["⭐","❤️","⚡","🔥","🌙","🎵","🍀","💎"]);
-  let hairSvg = "";
-  if (style === 0) hairSvg = `<path d="M38 52a42 42 0 0 1 84 0l0-8a42 34 0 0 0-84 0z" fill="${hair}"/>`;
-  else if (style === 1) hairSvg = `<circle cx="80" cy="14" r="15" fill="${hair}"/><path d="M38 50a42 42 0 0 1 84 0l0-6a42 32 0 0 0-84 0z" fill="${hair}"/>`;
-  else if (style === 2) hairSvg = `<path d="M36 96V48a44 40 0 0 1 88 0v48l-14 0V54a30 26 0 0 0-60 0v42z" fill="${hair}"/>`;
-  else if (style === 3) hairSvg = `<path d="M40 44l10-26 12 18 12-24 12 22 12-18 10 24a44 36 0 0 0-68 4z" fill="${hair}"/>`;
-  else if (style === 4) hairSvg = `<path d="M36 46a44 40 0 0 1 88 0l0 4-88 0z" fill="${pick(SHIRTS)}"/><rect x="78" y="42" width="52" height="10" rx="5" fill="${pick(SHIRTS)}"/>`;
-  else hairSvg = `<rect x="68" y="2" width="24" height="34" rx="10" fill="${hair}"/>`;
-  const glasses = Math.random() < .3
-    ? `<g stroke="#222" stroke-width="3.5" fill="none"><circle cx="64" cy="60" r="11"/><circle cx="96" cy="60" r="11"/><path d="M75 60h10"/></g>` : "";
-  const pack = Math.random() < .35
-    ? `<rect x="112" y="104" width="26" height="52" rx="10" fill="${pick(SHIRTS)}"/>` : "";
-  return `<svg viewBox="0 0 160 250">
-    ${pack}
-    <g class="legL"><rect x="52" y="168" width="24" height="62" rx="10" fill="${pants}"/><rect x="46" y="224" width="34" height="15" rx="7" fill="#222"/></g>
-    <g class="legR"><rect x="84" y="168" width="24" height="62" rx="10" fill="${pants}" opacity=".88"/><rect x="80" y="224" width="34" height="15" rx="7" fill="#222"/></g>
-    <g class="armL"><rect x="16" y="102" width="21" height="66" rx="10" fill="${shirt}" opacity=".85" transform="rotate(9 26 108)"/><circle cx="19" cy="168" r="11" fill="${skin}"/></g>
-    <g class="armR"><rect x="123" y="102" width="21" height="66" rx="10" fill="${shirt}" opacity=".85" transform="rotate(-9 134 108)"/><circle cx="141" cy="168" r="11" fill="${skin}"/></g>
-    <rect x="38" y="96" width="84" height="86" rx="20" fill="${shirt}"/>
-    <rect x="38" y="150" width="84" height="12" fill="#ffffff33"/>
-    <text x="80" y="140" text-anchor="middle" font-size="26">${emblem}</text>
-    <circle cx="80" cy="56" r="42" fill="${skin}"/>
-    <circle cx="42" cy="60" r="8" fill="${skin}"/><circle cx="118" cy="60" r="8" fill="${skin}"/>
-    ${hairSvg}
-    <g class="eyesBlink"><circle cx="64" cy="60" r="5.5" fill="#222"/><circle cx="96" cy="60" r="5.5" fill="#222"/>
-    <circle cx="66" cy="58" r="1.8" fill="#fff"/><circle cx="98" cy="58" r="1.8" fill="#fff"/></g>
-    ${glasses}
-    <circle cx="52" cy="74" r="7" fill="#f4a26188"/><circle cx="108" cy="74" r="7" fill="#f4a26188"/>
-    <ellipse class="mouth" cx="80" cy="78" rx="10" ry="7" fill="#7a2e2e"/>
-  </svg>`;
+$("bpm").addEventListener("input", function(){
+  preview.bpm = Number(this.value);
+  $("bpmOut").textContent = this.value + " BPM";
+  preview.start = performance.now(); preview.lastBeat = -1;
+});
+$("playBtn").addEventListener("click", function(){
+  preview.playing = !preview.playing;
+  this.textContent = preview.playing ? "Jeda" : "Putar";
+  this.setAttribute("aria-pressed", String(preview.playing));
+  if (preview.playing){ preview.start = performance.now(); preview.lastBeat = -1; }
+});
+$("photoInput").addEventListener("change", function(){
+  var f = this.files && this.files[0]; if (!f) return;
+  var img = new Image();
+  img.onload = function(){ preview.img = img; toast("Foto terpasang di pratinjau."); };
+  img.onerror = function(){ toast("Foto itu tidak bisa dibaca."); };
+  img.src = URL.createObjectURL(f);
+});
+$("snapBtn").addEventListener("click", function(){
+  canvas.toBlob(function(blob){
+    if (!blob){ toast("Gagal menyimpan frame."); return; }
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "frame-preset-lightv.png";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    toast("Frame PNG tersimpan.");
+  }, "image/png");
+});
+</script>
+<!--x-->
+<script>
+"use strict";
+var foundLinks = [];
+</script>
+<script>
+"use strict";
+var D_PRESET = "alightcreative" + ".com";
+var D_DRIVE = "drive.google" + ".com";
+var D_DOCS = "docs.google" + ".com";
+var D_HOST = ["media" + "fire.com", "mega" + ".nz", "drop" + "box.com"];
+function classify(url){
+  var u = url.toLowerCase();
+  if (u.indexOf(D_PRESET) > -1 || u.indexOf("alight.link") > -1)
+    return {kind:"preset", label:"Preset Alight Motion"};
+  if (u.indexOf(D_DRIVE) > -1 || u.indexOf(D_DOCS) > -1)
+    return {kind:"drive", label:"Google Drive"};
+  for (var i = 0; i < D_HOST.length; i++)
+    if (u.indexOf(D_HOST[i]) > -1) return {kind:"drive", label:"File hosting"};
+  if (u.indexOf("t.me/") > -1 || u.indexOf("telegram.me") > -1)
+    return {kind:"other", label:"Telegram"};
+  if (/(bit\.ly|s\.id|tinyurl\.com|rebrand\.ly|cutt\.ly|linktr\.ee|lynk\.id|t\.co)/.test(u))
+    return {kind:"short", label:"Shortlink — cek tujuannya"};
+  if (u.indexOf("tiktok.com") > -1)
+    return {kind:"other", label:"TikTok"};
+  return {kind:"other", label:"Link lain"};
 }
-
-
-/* ===== SUARA COWOK GRATIS (Microsoft Edge TTS, tanpa API key) ===== */
-async function edgeGEC() {
-  const TOKEN = "6A5AA1D4EAFF4E9FB37E23D68491D6F4";
-  let ticks = Math.floor(Date.now() / 1000) + 11644473600;
-  ticks -= ticks % 300;
-  const data = new TextEncoder().encode(String(ticks * 10000000) + TOKEN);
-  const hash = await crypto.subtle.digest("SHA-256", data);
-  return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
-}
-async function guardAudio(text) {
-  if (cfg.proxy) {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const r = await fetch(cfg.proxy, { method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, pitch: cfg.aiVoice || "-12Hz" }) });
-        if (r.ok) { window.__lastVoiceErr = ""; return await r.blob(); }
-        window.__lastVoiceErr = "proxy balas " + r.status + ": " + (await r.text()).slice(0, 120);
-      } catch (e) { window.__lastVoiceErr = "proxy tidak terjangkau: " + e.message; }
+</script>
+<script>
+"use strict";
+function extractLinks(text){
+  if (!text) return [];
+  var found = [], seen = {};
+  var bare = new RegExp("\\b(?:www\\.)?(?:" +
+    [D_PRESET, D_DRIVE].concat(D_HOST).concat(
+      ["t.me","bit.ly","s.id","tinyurl.com","linktr.ee","lynk.id"])
+      .map(function(d){ return d.replace(/\./g, "\\."); }).join("|") +
+    ")\\/[^\\s<>\"'\\)\\]]+", "gi");
+  [/https?:\/\/[^\s<>"'\)\]]+/gi, bare].forEach(function(re){
+    var m;
+    while ((m = re.exec(text)) !== null){
+      var url = m[0].replace(/[.,;:!?]+$/, "");
+      if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+      var key = url.toLowerCase();
+      if (!seen[key]){ seen[key] = true; found.push(url); }
     }
-    return null;
-  }
-  window.__lastVoiceErr = "URL proxy kosong";
-  return guardAudioDirect(text);
+  });
+  var rank = {preset:0, drive:1, short:2, other:3};
+  return found.map(function(url){
+    var c = classify(url);
+    return {url:url, kind:c.kind, label:c.label};
+  }).sort(function(a,b){ return rank[a.kind] - rank[b.kind]; });
 }
-function guardAudioDirect(text) {
-  return new Promise(async resolve => {
-    try {
-      const cid = crypto.randomUUID().replace(/-/g, "");
-      const url = "wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1"
-        + "?TrustedClientToken=6A5AA1D4EAFF4E9FB37E23D68491D6F4"
-        + "&Sec-MS-GEC=" + await edgeGEC()
-        + "&Sec-MS-GEC-Version=1-143.0.3650.75&ConnectionId=" + cid;
-      const ws = new WebSocket(url);
-      ws.binaryType = "arraybuffer";
-      const chunks = []; let done = false;
-      const finish = ok => { if (!done) { done = true; try { ws.close(); } catch(e){}
-        resolve(ok && chunks.length ? new Blob(chunks, { type: "audio/mpeg" }) : null); } };
-      const to = setTimeout(() => finish(false), 12000);
-      ws.onopen = () => {
-        const ts = new Date().toISOString();
-        ws.send("X-Timestamp:" + ts + "\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n"
-          + JSON.stringify({ context: { synthesis: { audio: {
-              metadataoptions: { sentenceBoundaryEnabled: "false", wordBoundaryEnabled: "false" },
-              outputFormat: "audio-24khz-48kbitrate-mono-mp3" } } } }));
-        const pitch = cfg.aiVoice || "-12Hz";
-        const esc = text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-        const ssml = "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='id-ID'>"
-          + "<voice name='id-ID-ArdiNeural'><prosody pitch='" + pitch + "' rate='-2%'>"
-          + esc + "</prosody></voice></speak>";
-        ws.send("X-RequestId:" + cid + "\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:" + ts + "\r\nPath:ssml\r\n\r\n" + ssml);
-      };
-      ws.onmessage = e => {
-        if (typeof e.data === "string") { if (e.data.includes("Path:turn.end")) { clearTimeout(to); finish(true); } }
-        else {
-          const v = new DataView(e.data), hlen = v.getUint16(0);
-          chunks.push(e.data.slice(2 + hlen));
-        }
-      };
-      ws.onerror = () => { clearTimeout(to); finish(false); };
-      ws.onclose = () => { clearTimeout(to); finish(chunks.length > 0); };
-    } catch (e) { resolve(null); }
+function renderFound(){
+  var box = $("foundBox"), list = $("foundList");
+  if (!foundLinks.length){ box.classList.remove("show"); list.innerHTML = ""; return; }
+  box.classList.add("show");
+  $("foundCount").textContent = foundLinks.length + " link";
+  list.innerHTML = foundLinks.map(function(item, i){
+    return '<div class="link-item">' +
+      '<span class="kind ' + item.kind + '">' + esc(item.label) + '</span>' +
+      (item.source ? '<span class="kind other">' + esc(item.source) + '</span>' : '') +
+      '<div class="meta"><div class="url">' + esc(item.url) + '</div></div>' +
+      '<button class="btn small" data-copy="' + i + '">Salin</button>' +
+      '<a class="btn small" href="' + esc(item.url) + '" target="_blank" rel="noopener">Buka</a>' +
+      (item.kind === "preset" ? '<button class="btn small" data-resolve="' + i + '">Resolve di backend</button><button class="btn small" data-qr="' + i + '">QR &amp; caption</button>' : '') +
+    '</div>';
+  }).join("");
+  list.querySelectorAll("[data-copy]").forEach(function(b){
+    b.addEventListener("click", function(){ copyText(foundLinks[Number(b.getAttribute("data-copy"))].url, "Link preset tersalin."); });
+  });
+  list.querySelectorAll("[data-resolve]").forEach(function(b){
+    b.addEventListener("click", function(){
+      $("resolveUrl").value = foundLinks[Number(b.getAttribute("data-resolve"))].url;
+      $("resolveUrl").dispatchEvent(new Event("input"));
+      if (window.closeCariPanel) window.closeCariPanel();
+      document.getElementById("backend").scrollIntoView({behavior:"smooth"});
+      if (window.__beOnline) $("resolveBtn").click();
+      else toast("Isi Backend URL dulu — tanpa backend, link hanya diperiksa formatnya.");
+    });
+  });
+  list.querySelectorAll("[data-qr]").forEach(function(b){
+    b.addEventListener("click", function(){
+      $("shareUrl").value = foundLinks[Number(b.getAttribute("data-qr"))].url;
+      makeQr(); updateCaption();
+      if (window.closeCariPanel) window.closeCariPanel();
+      if (window.openToolFold) window.openToolFold("bagikan");
+      document.getElementById("bagikan").scrollIntoView({behavior:"smooth"});
+    });
   });
 }
-function playBlob(blob) {
-  return new Promise(res => {
-    const url = URL.createObjectURL(blob), a = new Audio(url);
-    a.onended = a.onerror = () => { URL.revokeObjectURL(url); res(); };
-    a.play().catch(() => res());
-    setTimeout(res, 20000);
-  });
+function mergeFound(newLinks){
+  var seen = {};
+  foundLinks.forEach(function(l){ seen[l.url.toLowerCase()] = true; });
+  newLinks.forEach(function(l){ if (!seen[l.url.toLowerCase()]) foundLinks.push(l); });
+  var rank = {preset:0, drive:1, short:2, other:3};
+  foundLinks.sort(function(a,b){ return rank[a.kind] - rank[b.kind]; });
+  renderFound();
 }
-async function speakGuard(text, prefetched) {
-  const blob = prefetched ? await prefetched : await guardAudio(text);
-  if (blob) return playBlob(blob);
-  return speak(text, "guard");   /* cadangan: suara browser */
-}
-
-const queue = []; let busy = false, nOk = 0, nNo = 0;
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-function pickVoice() {
-  const voices = speechSynthesis.getVoices();
-  const saved = (window.__cfgVoice || "");
-  return voices.find(v => v.name === saved)
-      || voices.find(v => /google/i.test(v.name) && v.lang.startsWith("id"))
-      || voices.find(v => v.lang.startsWith("id"))
-      || voices.find(v => /google/i.test(v.name))
-      || voices[0];
-}
-function speak(text, who) {
-  return new Promise(res => {
-    if (!("speechSynthesis" in window)) return setTimeout(res, 1400);
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "id-ID";
-    u.pitch = who === "guard" ? 0.78 : 1.18;
-    u.rate  = who === "guard" ? 0.96 : 1.04;
-    const v = pickVoice(); if (v) u.voice = v;
-    let done = false; const fin = () => { if (!done) { done = true; res(); } };
-    u.onend = fin; u.onerror = fin;
-    setTimeout(fin, Math.max(1900, text.length * 95));
-    speechSynthesis.speak(u);
-  });
-}
-const DENY = [
-  [/mencuri|nyuri|maling|merampok|rampok|begal|jambret/, "Mau mencuri kok pengumuman! Ditolak, pulang sana!"],
-  [/membunuh|bunuh|nembak|tembak|bacok/, "Di kota ini nyawa orang bukan mainan. DITOLAK!"],
-  [/bom|meledak|ledakin|teroris/, "Bawa niat meledakkan kota? Langsung saya coret. DITOLAK!"],
-  [/narkoba|sabu|ganja/, "Kota ini bersih dari narkoba. DITOLAK!"],
-  [/kabur|buronan|dikejar polisi|melarikan/, "Kota saya bukan tempat persembunyian buronan. DITOLAK!"],
-  [/selundup|ilegal|nyogok|sogok|suap/, "Main belakang sama saya? DITOLAK!"],
-  [/berantem|tawuran|rusuh|ngamuk|bakar/, "Kota ini damai, jangan bawa kerusuhan. DITOLAK!"],
-  [/nipu|penipuan|scam/, "Modus penipuan terdeteksi. DITOLAK!"],
-  [/open bo|prostitusi|judi|slot|korupsi|uang rakyat/, "Kota ini bersih, jangan kotori. DITOLAK!"],
-];
-const ALLOW = [
-  [/jalan[- ]?jalan|liburan|wisata|piknik|healing/, "Jalan-jalan? Silakan, kota kami ramah wisatawan. DITERIMA!"],
-  [/kerja|melamar|kantor|usaha|jualan|dagang|bisnis/, "Mau kerja dan usaha yang halal, saya hormat. DITERIMA!"],
-  [/sekolah|kuliah|belajar|ujian|wisuda/, "Niat belajar itu mulia. DITERIMA, semangat ya!"],
-  [/keluarga|ibu|ayah|nenek|kakek|saudara|teman|pacar|istri|suami|anak/, "Ketemu orang tersayang? Silakan DITERIMA!"],
-  [/makan|kuliner|kopi|nongkrong|belanja/, "Kuliner kota ini memang juara. DITERIMA!"],
-  [/berobat|rumah sakit|dokter|sakit/, "Semoga lekas sembuh. DITERIMA, hati-hati di jalan!"],
-  [/ibadah|masjid|gereja|pengajian|doa/, "Niat baik, silakan DITERIMA dengan tenang."],
-  [/tinggal|pindah|rumah baru|kos/, "Selamat datang warga baru! DITERIMA!"],
-  [/jadi (guru|dokter|polisi|tentara|ceo|musisi|atlet|petani|nelayan|tukang|montir|koki|pilot|kapten|wasit|pemadam|perawat|bidan|programmer|youtuber|streamer|ustad|satpam)/,
-   "Cita-cita yang bagus, kota ini butuh orang kayak kamu. DITERIMA!"],
-  [/gym|sehat|olahraga|membantu|menolong|donasi|amal/, "Niat menyehatkan dan membantu warga? DITERIMA!"],
-];
-function judge(text) {
-  const t = text.toLowerCase();
-  for (const [re, say] of DENY)  if (re.test(t)) return { ok: false, say };
-  for (const [re, say] of ALLOW) if (re.test(t)) return { ok: true,  say };
-  return Math.random() < 0.6
-    ? { ok: true,  say: "Alasannya masuk akal. DITERIMA, jaga ketertiban ya!" }
-    : { ok: false, say: "Alasanmu kurang meyakinkan, tulis mau jadi apa. DITOLAK!" };
-}
-function renderQueue() {
-  $("queueText").textContent = queue.length ? queue.map(q => "@" + q.user).join("  →  ") : "kosong — komentar alasanmu!";
-}
-const AVA_COLORS = ["#e76f51","#2a9d8f","#4361ee","#f72585","#7209b7","#fb8500","#06d6a0"];
-function confetti() {
-  const colors = ["#ffd94d","#ff4d6d","#4ade80","#60a5fa","#c084fc","#fb923c"];
-  for (let i = 0; i < 42; i++) {
-    const c = document.createElement("div"); c.className = "confetti";
-    c.style.left = (30 + Math.random()*($("stage").clientWidth - 60)) + "px";
-    c.style.top = (180 + Math.random()*90) + "px";
-    c.style.background = colors[i % colors.length];
-    c.style.animationDelay = (Math.random()*0.35) + "s";
-    $("stage").appendChild(c);
-    setTimeout(() => c.remove(), 2100);
-  }
-}
-async function process(item) {
-  busy = true; renderQueue();
-  const V = $("visitor"), G = $("guard");
-  V.className = "char"; G.className = "char";
-  $("gateHole").classList.remove("open");
-  $("stamp").className = "";
-  $("bubbleVisitor").classList.remove("show"); $("bubbleGuard").classList.remove("show");
-  $("uname").textContent = "@" + item.user;
-  const ava = $("ava");
-  if (item.avatar) { ava.textContent = ""; ava.style.background = `url("${item.avatar}") center/cover`; }
-  else { ava.textContent = item.user.replace(/^@/, "").charAt(0).toUpperCase();
-         ava.style.background = AVA_COLORS[[...item.user].reduce((a,c)=>a+c.charCodeAt(0),0) % AVA_COLORS.length]; }
-  $("visitorArt").innerHTML = visitorSVG(); SND.pop();
-  V.style.transition = "none"; V.style.left = "-160px"; V.style.bottom = "44px"; V.style.opacity = 0; V.style.transform = "";
-  await sleep(60);
-  V.style.transition = ""; V.style.opacity = 1; V.classList.add("walking");
-  V.style.left = "calc(50% - 150px)";
-  await sleep(1700); V.classList.remove("walking");
-  $("bvName").textContent = "@" + item.user;
-  $("bvText").textContent = item.text;
-  $("bubbleVisitor").classList.add("show"); V.classList.add("talking");
-  const decisionP = item.decision ? Promise.resolve(item.decision)
-                                  : judgeAI(item.user, item.text).then(d => d || judge(item.text));
-  const audioP = decisionP.then(d => guardAudio(d.say));
-  await speak(item.text, "visitor");
-  V.classList.remove("talking");
-  await sleep(320);
-  SND.drum();
-  const v = await decisionP;
-  G.classList.add(v.ok ? "welcome" : "stop");
-  if (!v.ok) G.classList.add("angry");
-  $("bgText").textContent = v.say;
-  $("bubbleGuard").classList.add("show"); G.classList.add("talking");
-  await speakGuard(v.say, audioP);
-  G.classList.remove("talking", "angry");
-  const st = $("stamp"), fl = $("flash");
-  st.textContent = v.ok ? "✅ DITERIMA" : "⛔ DITOLAK";
-  st.className = "show " + (v.ok ? "ok" : "no"); SND.stamp();
-  if (v.ok) { SND.cheer(); SND.gate(); } else { SND.boo(); SND.wah(); }
-  fl.style.background = v.ok ? "#22c55e" : "#ef4444";
-  fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go");
-  if (v.ok) { nOk++; $("gateHole").classList.add("open"); confetti(); V.classList.add("celebrate"); }
-  else nNo++;
-  $("nOk").textContent = nOk; $("nNo").textContent = nNo;
-  await sleep(1050);
-  V.classList.remove("celebrate"); V.classList.add("walking");
-  if (v.ok) { V.style.left = "calc(50% - 62px)"; V.style.bottom = "176px"; V.style.transform = "scale(.55)"; V.style.opacity = 0; }
-  else { SND.kick(); V.classList.add("kicked"); await sleep(480); V.classList.remove("kicked"); V.style.left = "-160px"; V.style.opacity = 0; }
-  await sleep(1700);
-  V.classList.remove("walking");
-  $("bubbleVisitor").classList.remove("show"); $("bubbleGuard").classList.remove("show");
-  st.className = ""; G.className = "char";
-  busy = false;
-  if (queue.length) process(queue.shift());
-  renderQueue();
-}
-function enqueue(user, text, avatar, decision) {
-  user = (user || "penonton").trim().replace(/^@/, "") || "penonton";
-  text = (text || "").trim(); if (!text) return;
-  const item = { user, text, avatar: avatar || "", decision: decision || null };
-  if (busy) { queue.push(item); renderQueue(); } else process(item);
-}
-function fitStage() {
-  const st = $("stage");
-  if (innerWidth > innerHeight) {
-    const s = innerHeight / 540;
-    st.style.width = Math.max(960, Math.ceil(innerWidth / s)) + "px";
-    st.style.transformOrigin = "center center";
-    st.style.transform = `scale(${s})`;
-  } else {
-    st.style.width = "960px";
-    const s = Math.min(innerWidth / 960, innerHeight / 540);
-    st.style.transformOrigin = "center center";
-    st.style.transform = `scale(${s})`;
-  }
-}
-addEventListener("resize", fitStage);
-if (window.visualViewport) visualViewport.addEventListener("resize", fitStage);
-setInterval(fitStage, 1500);
-fitStage();
-if ("speechSynthesis" in window) speechSynthesis.getVoices();
-const PERSONA = `Kamu Pak Satpam, penjaga gerbang sebuah kota di live TikTok interaktif.
-Penonton komentar mau jadi apa / alasan masuk kota. Tugasmu memutuskan DITERIMA atau DITOLAK
-dan mengucapkan satu kalimat tanggapan yang lucu, tegas, dan khas satpam Indonesia.
-Aturan menilai:
-- DITOLAK: niat kriminal (mencuri, maling, merampok, membunuh, narkoba, judi, prostitusi/open BO,
-  penipuan, korupsi/maling uang rakyat, tawuran, teror, selundupan, kabur dari polisi).
-- DITERIMA: niat baik/normal (kerja, sekolah, jalan-jalan, usaha halal, cita-cita profesi,
-  ketemu keluarga, kuliner, ibadah, membantu warga, jadi CEO/pengusaha, jadi polisi/tentara/guru/dokter).
-- Ambigu/bercanda: nilai dengan humor, boleh diterima bersyarat atau ditolak lucu. Jangan kaku.
-- Kalau komentar bukan alasan/cita-cita (cuma menyapa, spam, tidak jelas): tolak dengan lucu
-  dan suruh tulis mau jadi apa di kota ini.
-- Jangan pernah mengizinkan hal berbahaya walau dibungkus bercanda. Jangan menghina penonton,
-  jangan menyinggung SARA/politik praktis, jangan menyebut kamu AI/model bahasa.
-- Sebut inti alasan penonton di tanggapanmu biar terasa personal.
-- Bahasa Indonesia santai, maksimal 22 kata, satu kalimat, boleh pakai tanda seru.
-  Akhiri dengan kata DITERIMA kalau diterima, atau DITOLAK kalau ditolak.
-Balas HANYA JSON valid tanpa markdown: {"ok": true, "say": "..."} atau {"ok": false, "say": "..."}`;
-let cfg = {};
-try { cfg = JSON.parse(localStorage.getItem("satpamCfg") || "{}"); } catch (e) {}
-$("cfgUser").value = cfg.user || "lightvstore";
-$("cfgEuler").value = cfg.euler || "";
-$("cfgGemini").value = cfg.gemini || "";
-$("cfgProxy").value = cfg.proxy || "https://satpam-ardi.lightevil96.workers.dev";
-cfg.aiVoice = "-12Hz";
-const PROFANITY = /(anjing|bangsat|kontol|memek|ngentot|jancok|asu|bajingan|tolol|goblok|idiot)/i;
-const lastSeen = {}; let ws = null, reconnectMs = 5000, started = false;
-async function judgeAI(user, text) {
-  if (!cfg.gemini) return null;
-  try {
-    const r = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-      { method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.gemini },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: PERSONA }] },
-          contents: [{ parts: [{ text: `Penonton @${user} komentar: "${text}"` }] }],
-          generationConfig: { temperature: 0.9, maxOutputTokens: 120, responseMimeType: "application/json" } }) });
-    if (!r.ok) return null;
-    const out = await r.json();
-    const t = out.candidates[0].content.parts[0].text;
-    const d = JSON.parse(t.match(/\{.*\}/s)[0]);
-    const say = String(d.say || "").replace(/\s+/g, " ").slice(0, 200);
-    return say ? { ok: !!d.ok, say } : null;
-  } catch (e) { return null; }
-}
-function pickAvatar(u) {
-  if (!u) return "";
-  const p = u.profilePicture || u.profile_picture || u.avatarThumb || u.avatar_thumb || {};
-  if (Array.isArray(p.urls) && p.urls.length) return p.urls[0];
-  if (Array.isArray(p.url_list) && p.url_list.length) return p.url_list[0];
-  return u.avatar || "";
-}
-async function handleChat(user, text, avatar) {
-  user = String(user || "").replace(/^@/, ""); text = String(text || "").trim();
-  if (!user || !text || text.length > 140) return;
-  if (PROFANITY.test(text)) return;
-  const now = Date.now();
-  if (lastSeen[user] && now - lastSeen[user] < 20000) return;
-  if (queue.length >= 12) return;
-  lastSeen[user] = now;
-  enqueue(user, text, avatar, null);
-}
-let debugOn = false, tapCount = 0;
-$("title").addEventListener("click", () => {
-  if (++tapCount >= 3) { debugOn = !debugOn; tapCount = 0;
-    $("debugBox").style.display = debugOn ? "block" : "none";
-    if (debugOn) $("debugBox").textContent = "DEBUG: menunggu pesan Euler…"; }
-});
-function dbg(txt) {
-  if (!debugOn) return;
-  const b = $("debugBox");
-  b.textContent = (txt + "\n—\n" + b.textContent).slice(0, 1600);
-}
-function deepFind(obj, keys, depth) {
-  if (!obj || typeof obj !== "object" || depth > 4) return undefined;
-  for (const k of keys) if (typeof obj[k] === "string" && obj[k]) return obj[k];
-  for (const v of Object.values(obj)) {
-    const r = deepFind(v, keys, depth + 1);
-    if (r) return r;
-  }
-  return undefined;
-}
-function onWsMessage(raw) {
-  if (typeof raw !== "string") { dbg("PESAN BINER " + (raw.size || raw.byteLength || "?") + " byte"); return; }
-  dbg(raw.slice(0, 420));
-  let m; try { m = JSON.parse(raw); } catch (e) { return; }
-  if (Array.isArray(m)) { m.forEach(x => onWsMessage(JSON.stringify(x))); return; }
-  if (m && Array.isArray(m.events)) { m.events.forEach(x => onWsMessage(JSON.stringify(x))); return; }
-  if (m && Array.isArray(m.messages)) { m.messages.forEach(x => onWsMessage(JSON.stringify(x))); return; }
-  const type = String(m.type || m.event || m.name || m.method || "");
-  const d = m.data || m.payload || m;
-  const comment = (d && (d.comment || d.content)) || deepFind(d, ["comment"], 0);
-  const isChat = /chat/i.test(type) || typeof comment === "string";
-  if (!isChat || !comment) return;
-  const u = (d && (d.user || d.userInfo || d.sender)) || {};
-  const user = u.uniqueId || u.unique_id || u.displayId || u.nickname || u.nickName
-            || deepFind(d, ["uniqueId", "unique_id", "displayId"], 0) || "penonton";
-  handleChat(user, comment, pickAvatar(u));
-}
-function connectEuler() {
-  const url = "wss://ws.eulerstream.com?uniqueId=" + encodeURIComponent(cfg.user)
-            + "&apiKey=" + encodeURIComponent(cfg.euler);
-  ws = new WebSocket(url);
-  ws.onopen = () => { reconnectMs = 5000; $("connDot").style.background = "#22c55e";
-                      $("queueText").textContent = "tersambung — komentar alasanmu!"; };
-  ws.onmessage = e => onWsMessage(e.data);
-  ws.onclose = e => {
-    $("connDot").style.background = "#dc2626";
-    const wait = e.code === 4404 ? 30000 : reconnectMs;
-    $("queueText").textContent = e.code === 4404 ? "menunggu live dimulai…"
-      : e.code === 4401 ? "API key Euler ditolak — cek lagi key-nya"
-      : "koneksi putus (" + e.code + "), menyambung lagi…";
-    reconnectMs = Math.min(reconnectMs * 1.6, 60000);
-    if (started) setTimeout(connectEuler, wait);
-  };
-  ws.onerror = () => { try { ws.close(); } catch (e) {} };
-}
-let setupFullscreen = false;
-$("setup").addEventListener("pointerdown", () => {
-  if (!setupFullscreen && document.documentElement.requestFullscreen) {
-    setupFullscreen = true;
-    document.documentElement.requestFullscreen().catch(() => {});
-  }
-}, { once: false });
-$("testVoice").onclick = async () => {
-  cfg.gemini = $("cfgGemini").value.trim(); cfg.aiVoice = "-12Hz"; cfg.proxy = $("cfgProxy").value.trim();
-  const t = "Halo, saya Pak Satpam penjaga gerbang kota. Komentar mau jadi apa, nanti saya yang putuskan!";
-  const st = $("setupStatus");
-  if (!cfg.proxy) { st.textContent = "⚠️ URL proxy masih kosong — isi dulu: https://satpam-ardi.lightevil96.workers.dev"; return; }
-  st.textContent = "⏳ Menghubungi suara Ardi…";
-  const blob = await guardAudio(t);
-  if (blob) { st.textContent = "✅ Ini suara Ardi (cowok) dari proxy."; await playBlob(blob); }
-  else { st.textContent = "❌ Ardi gagal (" + (window.__lastVoiceErr || "?") + ") — ini suara cadangan browser."; speak(t, "guard"); } };
-$("startBtn").onclick = () => {
-  cfg = { user: $("cfgUser").value.trim().replace(/^@/, ""),
-          euler: $("cfgEuler").value.trim(),
-          gemini: $("cfgGemini").value.trim(), aiVoice: "-12Hz", proxy: $("cfgProxy").value.trim() };
-  if (!cfg.user || !cfg.euler) {
-    $("setupStatus").textContent = "Username TikTok dan API key Euler wajib diisi.";
+</script>
+<script>
+"use strict";
+$("scanBtn").addEventListener("click", function(){
+  var links = extractLinks($("pasteText").value);
+  if (!links.length){
+    setStatus("ttStatus", "Belum ada link di teks itu. Pastikan komentar yang disalin memang berisi link preset.", "err");
     return;
   }
-  try { localStorage.setItem("satpamCfg", JSON.stringify(cfg)); } catch (e) {}
-  if ("speechSynthesis" in window) {
-    const u = new SpeechSynthesisUtterance("Pak Satpam siap menjaga gerbang kota!");
-    u.lang = "id-ID"; u.pitch = 0.78; const vv = pickVoice(); if (vv) u.voice = vv; speechSynthesis.speak(u);
+  mergeFound(links);
+  setStatus("ttStatus", "Ketemu " + links.length + " link dari teks yang ditempel.", "ok");
+  $("foundBox").scrollIntoView({behavior:"smooth", block:"nearest"});
+});
+$("pasteBtn").addEventListener("click", function(){
+  if (navigator.clipboard && navigator.clipboard.readText){
+    navigator.clipboard.readText().then(function(t){
+      if (t){ $("pasteText").value = t; toast("Clipboard ditempel, tinggal pindai."); }
+      else toast("Clipboard kosong.");
+    }, function(){ toast("Browser menolak akses clipboard — tempel manual ya."); });
+  } else toast("Tempel manual dengan tahan lalu Tempel.");
+});
+$("clearScanBtn").addEventListener("click", function(){
+  $("pasteText").value = ""; foundLinks = []; renderFound(); setStatus("ttStatus", "");
+});
+$("copyAllBtn").addEventListener("click", function(){
+  copyText(foundLinks.map(function(l){ return l.url; }).join("\n"), "Semua link tersalin.");
+});
+$("dlLinksBtn").addEventListener("click", function(){
+  var txt = "Link preset dari TikTok — LightV\n\n" +
+    foundLinks.map(function(l){ return "[" + l.label + "] " + l.url; }).join("\n") + "\n";
+  download("link-preset.txt", txt);
+});
+</script>
+<script>
+"use strict";
+var TT = "https://www.tik" + "tok.com";
+var GG = "https://www.goo" + "gle.com";
+function parseTikTok(raw){
+  var url = (raw || "").trim();
+  if (!url) return null;
+  if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+  var user = null, id = null;
+  var m = url.match(/tiktok\.com\/@([\w.]+)\/video\/(\d+)/i);
+  if (m){ user = m[1]; id = m[2]; }
+  else { m = url.match(/tiktok\.com\/@([\w.]+)/i); if (m) user = m[1]; }
+  return {url:url, user:user, id:id, isTikTok:/tiktok\.com/i.test(url)};
+}
+function showVideoCard(info, title, author, thumb){
+  if (thumb){ $("vcThumb").src = thumb; $("vcThumb").style.display = ""; }
+  else $("vcThumb").style.display = "none";
+  $("vcTitle").textContent = title || "(caption kosong)";
+  $("vcAuthor").textContent = author || "";
+  $("vcOpen").href = info.url;
+  var uname = (author || info.user || "").replace(/^@/, "");
+  $("vcSearchPreset").href = TT + "/search?q=" + encodeURIComponent("preset alight motion " + uname);
+  $("vcSearchGoogle").href = GG + "/search?q=" + encodeURIComponent("site:" + D_PRESET + " " + uname + " preset");
+  $("videoCard").classList.add("show");
+}
+$("ttGo").addEventListener("click", function(){
+  var info = parseTikTok($("ttUrl").value);
+  if (!info){ setStatus("ttStatus", "Tempel dulu link TikTok-nya.", "err"); return; }
+  if (!info.isTikTok){ setStatus("ttStatus", "Itu bukan link TikTok. Salin link dari tombol Bagikan di aplikasi TikTok.", "err"); return; }
+  setStatus("ttStatus", "Membaca caption publik videonya…", "info");
+  $("ttGo").disabled = true;
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 12000) : null;
+  fetch(TT + "/oembed?url=" + encodeURIComponent(info.url),
+        ctrl ? {signal: ctrl.signal} : {})
+    .then(function(r){ if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+    .then(function(data){
+      clearTimeout(timer); $("ttGo").disabled = false;
+      var title = data.title || "";
+      var author = data.author_name || (info.user ? "@" + info.user : "");
+      showVideoCard(info, title, author, data.thumbnail_url || "");
+      var links = extractLinks(title + " " + (data.author_name || ""));
+      if (links.length){
+        mergeFound(links);
+        setStatus("ttStatus", "Ketemu " + links.length + " link di caption videonya. Untuk link di komentar, salin komentarnya lalu tempel di kotak di bawah.", "ok");
+      } else {
+        setStatus("ttStatus", "Caption videonya terbaca, tapi tidak ada link preset di sana. Biasanya kreator menaruhnya di komentar yang disematkan — salin komentar itu dan tempel di kotak di bawah.", "info");
+      }
+      if (title && !$("pasteText").value) $("pasteText").value = title;
+    })
+    .catch(function(){
+      clearTimeout(timer); $("ttGo").disabled = false;
+      showVideoCard(info, info.id ? ("Video TikTok " + info.id) : "Video TikTok",
+                    info.user ? ("@" + info.user) : "", "");
+      setStatus("ttStatus", "TikTok tidak mengizinkan caption video ini dibaca dari browser. Buka videonya, salin caption atau komentar berisi link preset, lalu tempel di kotak di bawah — pemindainya tetap bekerja penuh.", "err");
+    });
+});
+$("ttUrl").addEventListener("keydown", function(e){ if (e.key === "Enter") $("ttGo").click(); });
+</script>
+<script>
+"use strict";
+/* ================= XML studio ================= */
+var xmlState = null;
+var LAYER_COLORS = ["#ff6a1a","#1fd6c1","#ffd60a","#ff4d7e","#8b7bff","#2ee59d","#4da3ff"];
+function fmtDur(ms){
+  if (!ms && ms !== 0) return "—";
+  var s = ms / 1000;
+  return s >= 60 ? Math.floor(s/60) + "m " + Math.round(s%60) + "d"
+                 : s.toFixed(2).replace(/\.?0+$/,"") + " dtk";
+}
+function parsePreset(xmlText, fileName){
+  var doc = new DOMParser().parseFromString(xmlText, "text/xml");
+  if (doc.querySelector("parsererror")) throw new Error("File itu bukan XML yang valid.");
+  var scene = doc.querySelector("scene");
+  if (!scene) throw new Error("Tidak ada elemen scene — ini bukan file preset Alight Motion.");
+  var meta = {
+    title: scene.getAttribute("title") || fileName.replace(/\.xml$/i,""),
+    width: Number(scene.getAttribute("width")) || 0,
+    height: Number(scene.getAttribute("height")) || 0,
+    fps: Number(scene.getAttribute("fps")) || 0,
+    totalTime: Number(scene.getAttribute("totalTime")) || 0,
+    bgcolor: scene.getAttribute("bgcolor") || "",
+    am: scene.getAttribute("am") || ""
+  };
+  var layers = [];
+  scene.querySelectorAll("shape,text,embedScene,media,audio,camera,null").forEach(function(el){
+    var depth = 0, p = el.parentNode;
+    while (p && p !== doc){ if (p.tagName === "scene") depth++; p = p.parentNode; }
+    if (depth > 2) return;
+    var start = Number(el.getAttribute("startTime")) || 0;
+    var end = Number(el.getAttribute("endTime")) || meta.totalTime || start;
+    layers.push({
+      tag: el.tagName,
+      label: el.getAttribute("label") || el.getAttribute("filename") ||
+             el.getAttribute("title") || el.tagName,
+      start: start, end: end
+    });
+  });
+  var fxSeen = {}, effects = [];
+  doc.querySelectorAll("effect").forEach(function(el){
+    var id = el.getAttribute("id") || "";
+    var name = id.replace(/^com\.alightcreative\.effects\./, "");
+    if (name && !fxSeen[name]){ fxSeen[name] = true; effects.push(name); }
+  });
+  var texts = [];
+  doc.querySelectorAll("text").forEach(function(el){
+    var c = el.querySelector("content");
+    if (c) texts.push({value: c.textContent || "",
+                       label: el.getAttribute("label") || "Teks"});
+  });
+  return {doc:doc, scene:scene, fileName:fileName, meta:meta, layers:layers,
+          effects:effects, texts:texts,
+          mediaCount: doc.querySelectorAll("media").length,
+          kfCount: doc.querySelectorAll("kf").length,
+          sizeKB: Math.max(1, Math.round(xmlText.length / 1024))};
+}
+</script>
+<script>
+"use strict";
+function renderPreset(){
+  var s = xmlState, m = s.meta;
+  $("xmlResult").classList.remove("hidden");
+  var ratio = (m.width && m.height) ? (m.width / m.height) : 0;
+  var ratioTxt = !ratio ? "—" :
+    Math.abs(ratio - 9/16) < .02 ? "9:16" :
+    Math.abs(ratio - 16/9) < .02 ? "16:9" :
+    Math.abs(ratio - 1) < .02 ? "1:1" :
+    Math.abs(ratio - 4/5) < .02 ? "4:5" : ratio.toFixed(2);
+  var stats = [
+    [m.width && m.height ? m.width + "×" + m.height : "—", "Kanvas " + ratioTxt],
+    [m.fps ? m.fps + " fps" : "—", "Frame rate"],
+    [fmtDur(m.totalTime), "Durasi"],
+    [String(s.layers.length), "Layer"],
+    [String(s.effects.length), "Jenis efek"],
+    [String(s.kfCount), "Keyframe"],
+    [String(s.mediaCount), "Media tertanam"],
+    [s.sizeKB + " KB", "Ukuran file"]
+  ];
+  $("xmlStats").innerHTML = stats.map(function(st){
+    return '<div class="stat"><b>' + esc(st[0]) + '</b><span>' + esc(st[1]) + '</span></div>';
+  }).join("");
+  var total = m.totalTime ||
+    Math.max.apply(null, s.layers.map(function(l){ return l.end; }).concat([1]));
+  $("layerBars").innerHTML = s.layers.slice(0, 40).map(function(l, i){
+    var left = Math.min(100, (l.start / total) * 100);
+    var width = Math.max(1.5, Math.min(100 - left, ((l.end - l.start) / total) * 100));
+    return '<div class="layer-bar-row"><div class="layer-name" title="' + esc(l.label) + '">' +
+      esc(l.label) + '</div><div class="layer-lane"><div class="layer-bar" style="left:' +
+      left + '%;width:' + width + '%;background:' +
+      LAYER_COLORS[i % LAYER_COLORS.length] + '"></div></div></div>';
+  }).join("") || '<p class="hint">Tidak ada layer yang terbaca.</p>';
+  if (s.layers.length > 40)
+    $("layerBars").innerHTML += '<p class="hint">…dan ' + (s.layers.length - 40) + ' layer lainnya.</p>';
+  $("fxChips").innerHTML = s.effects.length
+    ? s.effects.map(function(f){ return '<span class="fx">' + esc(f) + '</span>'; }).join("")
+    : '<span class="hint">Tidak ada efek — preset polos.</span>';
+  var warns = [];
+  if (s.mediaCount > 0)
+    warns.push("Preset ini menanam " + s.mediaCount + " media bawaan kreatornya. Ganti slot fotonya dengan fotomu di Alight Motion sebelum render.");
+  if (m.fps && m.fps < 30)
+    warns.push("FPS preset ini " + m.fps + " — untuk JJ yang mulus, ekspor ulang di 60 fps lewat pilihan FPS di bawah.");
+  if (!m.width || !m.height)
+    warns.push("Ukuran kanvas tidak terbaca dari file; periksa lagi di Alight Motion setelah impor.");
+  var wb = $("xmlWarn");
+  if (warns.length){ wb.innerHTML = warns.map(esc).join("<br>"); wb.classList.add("show"); }
+  else { wb.classList.remove("show"); wb.innerHTML = ""; }
+  $("editTitle").value = m.title;
+  $("editCanvas").value = ""; $("editFps").value = "";
+  var tw = $("textEditsWrap");
+  if (s.texts.length){
+    tw.classList.remove("hidden");
+    $("textEdits").innerHTML = s.texts.map(function(t, i){
+      return '<div class="text-edit-row"><label for="textEdit' + i + '">' + esc(t.label) +
+        '</label><input type="text" id="textEdit' + i + '" value="' + esc(t.value) + '"></div>';
+    }).join("");
+  } else tw.classList.add("hidden");
+}
+function loadXmlText(text, fileName){
+  try {
+    xmlState = parsePreset(text, fileName);
+    renderPreset();
+    setStatus("xmlStatus", "Preset “" + xmlState.meta.title + "” terbaca: " +
+      xmlState.layers.length + " layer, " + xmlState.effects.length +
+      " jenis efek, durasi " + fmtDur(xmlState.meta.totalTime) + ".", "ok");
+    $("xmlResult").scrollIntoView({behavior:"smooth", block:"nearest"});
+  } catch(e){
+    xmlState = null;
+    $("xmlResult").classList.add("hidden");
+    setStatus("xmlStatus", e.message, "err");
   }
-  $("setup").style.display = "none";
-  $("connDot").style.display = "block";
-  started = true;
-  connectEuler();
-  if (document.documentElement.requestFullscreen)
-    document.documentElement.requestFullscreen().catch(() => {});
-};
+}
+</script>
+<script>
+"use strict";
+function readXmlFile(file){
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){ loadXmlText(String(reader.result), file.name); };
+  reader.onerror = function(){ setStatus("xmlStatus", "File tidak bisa dibaca.", "err"); };
+  reader.readAsText(file);
+}
+$("xmlInput").addEventListener("change", function(){ readXmlFile(this.files && this.files[0]); });
+var drop = $("dropZone");
+["dragenter","dragover"].forEach(function(ev){
+  drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("over"); });
+});
+["dragleave","drop"].forEach(function(ev){
+  drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("over"); });
+});
+drop.addEventListener("drop", function(e){
+  readXmlFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
+});
+function scaleVec(value, sx, sy){
+  var nums = String(value).split(",").map(Number);
+  if (nums.length >= 2 && isFinite(nums[0]) && isFinite(nums[1])){
+    nums[0] = (nums[0] * sx).toFixed(6);
+    nums[1] = (nums[1] * sy).toFixed(6);
+    return nums.join(",");
+  }
+  return value;
+}
+function buildExportXml(){
+  var s = xmlState;
+  var doc = s.doc.cloneNode(true);
+  var scene = doc.querySelector("scene");
+  var title = $("editTitle").value.trim();
+  if (title) scene.setAttribute("title", title);
+  var fps = $("editFps").value;
+  if (fps) scene.setAttribute("fps", fps);
+  var canvasVal = $("editCanvas").value;
+  if (canvasVal && s.meta.width && s.meta.height){
+    var parts = canvasVal.split("x"), nw = Number(parts[0]), nh = Number(parts[1]);
+    var sx = nw / s.meta.width, sy = nh / s.meta.height;
+    scene.setAttribute("width", nw); scene.setAttribute("height", nh);
+    scene.setAttribute("exportWidth", nw); scene.setAttribute("exportHeight", nh);
+    doc.querySelectorAll("location, pivot").forEach(function(el){
+      var v = el.getAttribute("value");
+      if (v) el.setAttribute("value", scaleVec(v, sx, sy));
+      el.querySelectorAll("kf").forEach(function(kf){
+        var kv = kf.getAttribute("v");
+        if (kv) kf.setAttribute("v", scaleVec(kv, sx, sy));
+      });
+    });
+  }
+  var contents = doc.querySelectorAll("text > content");
+  s.texts.forEach(function(t, i){
+    var input = $("textEdit" + i);
+    if (input && contents[i]) contents[i].textContent = input.value;
+  });
+  scene.setAttribute("modifiedTime", String(Date.now()));
+  var xml = new XMLSerializer().serializeToString(doc);
+  if (xml.indexOf("<?xml") !== 0)
+    xml = "<?xml version='1.0' encoding='UTF-8' ?>\n" + xml;
+  return {xml: xml, title: title || s.meta.title};
+}
+$("exportXmlBtn").addEventListener("click", function(){
+  if (!xmlState) return;
+  var out = buildExportXml();
+  download(slugName(out.title) + ".xml", out.xml, "application/xml;charset=utf-8");
+  toast("Preset XML diekspor. Impor di Alight Motion ya.");
+});
+$("copyXmlBtn").addEventListener("click", function(){
+  if (!xmlState) return;
+  copyText(buildExportXml().xml, "XML preset tersalin.");
+});
+function summaryObject(){
+  var s = xmlState;
+  return {
+    judul: $("editTitle").value.trim() || s.meta.title,
+    kanvas: s.meta.width + "x" + s.meta.height,
+    fps: Number($("editFps").value) || s.meta.fps,
+    durasiMs: s.meta.totalTime,
+    jumlahLayer: s.layers.length,
+    layer: s.layers.map(function(l){
+      return {nama:l.label, jenis:l.tag, mulaiMs:l.start, selesaiMs:l.end};
+    }),
+    efek: s.effects,
+    teks: s.texts.map(function(t, i){
+      var input = $("textEdit" + i);
+      return input ? input.value : t.value;
+    }),
+    mediaTertanam: s.mediaCount,
+    keyframe: s.kfCount,
+    sumber: "LightV Preset Studio"
+  };
+}
+$("exportJsonBtn").addEventListener("click", function(){
+  if (!xmlState) return;
+  download(slugName(summaryObject().judul) + "-ringkasan.json",
+           JSON.stringify(summaryObject(), null, 2), "application/json;charset=utf-8");
+});
+$("exportTxtBtn").addEventListener("click", function(){
+  if (!xmlState) return;
+  var o = summaryObject();
+  var txt = "Preset: " + o.judul + "\nKanvas: " + o.kanvas + "\nFPS: " + o.fps +
+    "\nDurasi: " + fmtDur(o.durasiMs) + "\nLayer: " + o.jumlahLayer +
+    "\nEfek: " + (o.efek.join(", ") || "-") +
+    "\nTeks: " + (o.teks.join(" | ") || "-") + "\n\nLayer:\n" +
+    o.layer.map(function(l){ return "- " + l.nama + " (" + l.jenis + ", " +
+      fmtDur(l.mulaiMs) + "–" + fmtDur(l.selesaiMs) + ")"; }).join("\n") + "\n";
+  download(slugName(o.judul) + "-ringkasan.txt", txt);
+});
+</script>
+<script>
+"use strict";
+/* ================= preset generator ================= */
+var genStyle = "shake";
+document.querySelectorAll("#genStyles .style-card").forEach(function(card){
+  card.addEventListener("click", function(){
+    document.querySelectorAll("#genStyles .style-card").forEach(function(c){
+      c.setAttribute("aria-pressed", "false");
+    });
+    card.setAttribute("aria-pressed", "true");
+    genStyle = card.getAttribute("data-gen");
+    updateGenDur();
+  });
+});
+function genParams(){
+  var parts = $("genCanvas").value.split("x");
+  return {
+    name: $("genName").value.trim() || "Preset JJ LightV",
+    w: Number(parts[0]), h: Number(parts[1]),
+    fps: Number($("genFps").value),
+    slots: Math.min(12, Math.max(1, Number($("genSlots").value) || 4)),
+    beats: Math.min(16, Math.max(1, Number($("genBeats").value) || 4)),
+    bpm: Math.min(200, Math.max(60, Number($("genBpm").value) || 128)),
+    text: $("genText").value.trim(),
+    color: $("genColor").value || "#ff6a1a",
+    style: genStyle
+  };
+}
+function updateGenDur(){
+  var p = genParams();
+  var totalMs = Math.round(p.slots * p.beats * 60000 / p.bpm);
+  $("genDur").value = fmtDur(totalMs) + " · " + p.slots + " foto · " +
+    (p.slots * p.beats) + " beat";
+}
+["genCanvas","genFps","genSlots","genBeats","genBpm"].forEach(function(id){
+  $(id).addEventListener("input", updateGenDur);
+  $(id).addEventListener("change", updateGenDur);
+});
+function kf(t, v){
+  return '<kf t="' + t.toFixed(6) + '" v="' + v +
+    '" e="cubicBezier 0.250000 0.100000 0.250000 1.000000" />';
+}
+function buildPresetXml(p){
+  var beatMs = 60000 / p.bpm;
+  var slotMs = Math.round(p.beats * beatMs);
+  var totalMs = slotMs * p.slots;
+  var cx = (p.w / 2).toFixed(1), cy = (p.h / 2).toFixed(1);
+  var argb = "#ff" + p.color.replace("#", "").toLowerCase();
+  var out = [];
+  out.push("<?xml version='1.0' encoding='UTF-8' ?>");
+  out.push("<!-- Dibuat dengan LightV Preset Studio (lightv.web.id) -->");
+  out.push('<scene title="' + esc(p.name) + '" width="' + p.w + '" height="' + p.h +
+    '" exportWidth="' + p.w + '" exportHeight="' + p.h +
+    '" precompose="dynamicResolution" bgcolor="#ff000000" totalTime="' + totalMs +
+    '" fps="' + p.fps + '" modifiedTime="' + Date.now() +
+    '" amver="102367" ffver="106" am="com.alightcreative.motion/5.0.0.102367"' +
+    ' amplatform="android" retime="freeze" retimeAdaptFPS="false">');
+  for (var b = 0; b <= p.slots * p.beats; b++)
+    out.push('  <bookmark t="' + Math.round(b * beatMs) + '" />');
+  var id = 1000001;
+  for (var sIdx = 0; sIdx < p.slots; sIdx++){
+    var start = sIdx * slotMs, end = start + slotMs;
+    var locKfs = [], scaleKfs = [], rotKfs = [];
+    for (var i = 0; i <= p.beats; i++){
+      var t = i / p.beats;
+      var dir = (i % 2 === 0) ? 1 : -1;
+      var x = Number(cx), y = Number(cy), sc = 1, rot = 0;
+      if (p.style === "shake"){ x += dir * p.w * 0.03; rot = dir * 2; sc = 1.06; }
+      else if (p.style === "zoom"){ sc = (i % 2 === 0) ? 1.18 : 1.0; }
+      else if (p.style === "spin"){ rot = dir * 7; x += dir * p.w * 0.02; sc = 1.12; }
+      else if (p.style === "bounce"){ y -= (i % 2 === 0) ? p.h * 0.035 : 0; sc = 1.05; }
+      locKfs.push(kf(t, x.toFixed(1) + "," + y.toFixed(1) + ",0.000000"));
+      scaleKfs.push(kf(t, sc.toFixed(3) + "," + sc.toFixed(3)));
+      rotKfs.push(kf(t, rot.toFixed(2)));
+    }
+    out.push('  <shape id="' + (id++) + '" label="Foto ' + (sIdx + 1) +
+      '" startTime="' + start + '" endTime="' + end +
+      '" fillType="color" mediaFillMode="fill" s=".rect">');
+    out.push('    <transform>');
+    out.push('      <location>' + locKfs.join("") + '</location>');
+    out.push('      <scale>' + scaleKfs.join("") + '</scale>');
+    out.push('      <rotation>' + rotKfs.join("") + '</rotation>');
+    out.push('    </transform>');
+    out.push('    <fillColor value="' + argb + '" />');
+    out.push('    <effect id="com.alightcreative.effects.dblur" locallyApplied="false">' +
+      '<property name="strength" type="float" value="0.350000" /></effect>');
+    out.push('  </shape>');
+  }
+  if (p.text){
+    out.push('  <text id="' + (id++) + '" label="Teks" startTime="0" endTime="' +
+      totalMs + '" fillType="color" mediaFillMode="stretch" size="' +
+      Math.round(p.w * 0.07) + '" wrapWidth="' + Math.round(p.w * 0.9) +
+      '" align="center">');
+    out.push('    <transform><location value="' + cx + ',' +
+      (p.h * 0.86).toFixed(1) + ',0.000000" /></transform>');
+    out.push('    <fillColor value="#ffffffff" />');
+    out.push('    <content>' + esc(p.text) + '</content>');
+    out.push('  </text>');
+  }
+  out.push('</scene>');
+  return out.join("\n") + "\n";
+}
+$("genDownloadBtn").addEventListener("click", function(){
+  var p = genParams();
+  download(slugName(p.name) + ".xml", buildPresetXml(p),
+           "application/xml;charset=utf-8");
+  toast("Preset XML terunduh. Impor di Alight Motion, ganti slot fotonya.");
+});
+$("genPreviewBtn").addEventListener("click", function(){
+  var code = $("genCode");
+  code.textContent = buildPresetXml(genParams());
+  code.classList.toggle("hidden");
+});
+$("genToStudioBtn").addEventListener("click", function(){
+  var p = genParams();
+  if (window.openToolFold) window.openToolFold("studio");
+  loadXmlText(buildPresetXml(p), slugName(p.name) + ".xml");
+  document.getElementById("studio").scrollIntoView({behavior:"smooth"});
+});
+$("sampleBtn").addEventListener("click", function(){
+  var p = {name:"Contoh Preset JJ", w:1080, h:1920, fps:60, slots:4, beats:4,
+           bpm:128, text:"contoh preset", color:"#ff6a1a", style:"shake"};
+  loadXmlText(buildPresetXml(p), "contoh-preset-jj.xml");
+});
+updateGenDur();
+</script>
+<script>
+"use strict";
+/* ================= share / QR / caption ================= */
+function shareInfo(){
+  var raw = $("shareUrl").value.trim();
+  if (!raw) return null;
+  var url = /^https?:\/\//i.test(raw) ? raw : "https://" + raw;
+  var c = classify(url);
+  return {url:url, kind:c.kind, label:c.label};
+}
+function makeQr(){
+  var info = shareInfo();
+  var target = $("qrTarget");
+  target.innerHTML = "";
+  if (!info){
+    setStatus("shareStatus", "Isi dulu link presetnya.", "err");
+    $("qrHint").textContent = "QR code akan muncul di sini.";
+    return;
+  }
+  $("shareOpenBtn").href = info.url;
+  if (info.kind === "preset")
+    setStatus("shareStatus", "Format link dikenali sebagai preset Alight Motion (pemeriksaan pola URL saja — isi file-nya belum dibaca). Siap dibagikan.", "ok");
+  else if (info.kind === "short")
+    setStatus("shareStatus", "Ini shortlink — pastikan tujuan akhirnya memang preset sebelum dibagikan.", "info");
+  else
+    setStatus("shareStatus", "Link terbaca sebagai: " + info.label + ".", "info");
+  if (typeof QRCode !== "undefined"){
+    new QRCode(target, {text: info.url, width: 190, height: 190,
+                        correctLevel: QRCode.CorrectLevel.M});
+    $("qrHint").textContent = "Pindai untuk membuka presetnya.";
+  } else {
+    $("qrHint").textContent = "Pembuat QR tidak termuat — link-nya tetap bisa disalin di samping.";
+  }
+  updateCaption();
+}
+$("qrBtn").addEventListener("click", makeQr);
+$("shareUrl").addEventListener("input", function(){
+  var info = shareInfo();
+  $("shareOpenBtn").href = info ? info.url : "#";
+  updateCaption();
+});
+$("shareCopyBtn").addEventListener("click", function(){
+  var info = shareInfo();
+  if (!info){ setStatus("shareStatus", "Isi dulu link presetnya.", "err"); return; }
+  copyText(info.url, "Link preset tersalin.");
+});
+function updateCaption(){
+  var title = $("capTitle").value.trim() || "Preset JJ terbaru";
+  var user = $("capUser").value.trim();
+  var tags = $("capTags").value.trim();
+  var info = shareInfo();
+  var lines = [title, ""];
+  if (info) lines.push("Preset: " + info.url);
+  else lines.push("Preset: (tempel link preset di atas)");
+  lines.push("Cara pakai: buka link-nya, simpan proyeknya, ganti slot foto dengan fotomu.");
+  if (user) lines.push("Preset by " + (user.charAt(0) === "@" ? user : "@" + user));
+  lines.push("");
+  lines.push("#alightmotion #presetam #presetjj " + tags);
+  $("capOut").value = lines.join("\n");
+}
+["capTitle","capUser","capTags"].forEach(function(id){
+  $(id).addEventListener("input", updateCaption);
+});
+$("capCopyBtn").addEventListener("click", function(){
+  copyText($("capOut").value, "Caption tersalin, tinggal tempel di TikTok.");
+});
+updateCaption();
+</script>
+<script>
+"use strict";
+/* Automatic second pass: scan TikTok's public embed page for the video.
+   Its HTML carries the caption and pinned-comment text when TikTok serves
+   it; if the browser is blocked, the paste scanner above stays as fallback. */
+$("ttGo").addEventListener("click", function(){
+  var info = parseTikTok($("ttUrl").value);
+  if (!info || !info.isTikTok) return;
+  function scanEmbed(videoId){
+    if (!videoId) return;
+    fetch(TT + "/embed/v2/" + videoId)
+      .then(function(r){ if (!r.ok) throw new Error("http"); return r.text(); })
+      .then(function(html){
+        var text = html.replace(/\\u002F/g, "/").replace(/\\\//g, "/")
+                       .replace(/&amp;/g, "&");
+        var links = extractLinks(text).filter(function(l){
+          return l.kind === "preset" || l.kind === "drive" || l.kind === "short";
+        });
+        links.forEach(function(l){ l.source = "otomatis dari video"; });
+        if (links.length){
+          var before = foundLinks.length;
+          mergeFound(links);
+          if (foundLinks.length > before)
+            setStatus("ttStatus", "Pencarian otomatis menemukan " +
+              (foundLinks.length - before) +
+              " link tambahan dari caption/komentar publik video ini.", "ok");
+        }
+      })
+      .catch(function(){ /* blocked by TikTok: paste fallback already explained */ });
+  }
+  if (info.id) scanEmbed(info.id);
+  else {
+    /* short link: resolve the video id through oEmbed's embed HTML */
+    fetch(TT + "/oembed?url=" + encodeURIComponent(info.url))
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(data){
+        var m = data && data.html && data.html.match(/video\/(\d+)/);
+        if (m) scanEmbed(m[1]);
+      })
+      .catch(function(){});
+  }
+});
+</script>
+<script>
+"use strict";
+/* ================= backend render (AM Render Service) =================
+   Backend URL kosong = mode lokal XML saja. Status online/offline selalu
+   dari GET /health backend yang diisi pengguna — tidak pernah diklaim
+   tanpa jawaban nyata dari server itu. */
+var be = { base: "", state: "unset", ffmpeg: null, pollTimer: null, jobId: null, resolvedUrl: "" };
+window.__beOnline = false;
+
+function beNormalize(raw){
+  var v = (raw || "").trim().replace(/\/+$/, "");
+  if (!v) return "";
+  if (!/^https?:\/\//i.test(v)) v = "http://" + v;
+  try { var u = new URL(v); return u.origin + u.pathname.replace(/\/+$/, ""); }
+  catch(e){ return null; }
+}
+function beSetStatus(state, text){
+  be.state = state;
+  window.__beOnline = (state === "online");
+  [["beStatus","beStatusText"],["heroBeStatus","heroBeText"]].forEach(function(pair){
+    var pill = $(pair[0]); if (!pill) return;
+    pill.className = "be-status" + (state === "online" ? " online" :
+      state === "offline" ? " offline" : state === "checking" ? " checking" : "");
+    $(pair[1]).textContent = text;
+  });
+  var offline = state !== "online";
+  $("beOfflineNote").style.display = offline ? "" : "none";
+  var sn = $("shareOfflineNote");
+  if (sn) sn.style.display = offline ? "" : "none";
+  /* kolom musik: terlihat selalu, aktif hanya bila backend online */
+  var mf = $("renderAudioFile"), mu = $("renderAudioUrl"), mh = $("musicHint");
+  if (mf) mf.disabled = offline;
+  if (mu) mu.disabled = offline;
+  if (mh) mh.textContent = offline ?
+    "Kolom musik nonaktif — musik butuh backend. Isi Backend URL dan pastikan statusnya online dulu, lalu unggah file musik atau isi URL musik di sini agar musik ikut ter-render." :
+    "Musik unggahan (file atau URL) menggantikan audio video dasar di hasil render. Isi salah satu saja — bila keduanya diisi, file musik yang dipakai. Kosongkan keduanya untuk memakai audio bawaan paket bila ada.";
+}
+function beFetch(path, opts, timeoutMs){
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, timeoutMs || 8000) : null;
+  opts = opts || {};
+  if (ctrl) opts.signal = ctrl.signal;
+  return fetch(be.base + path, opts).then(function(r){
+    clearTimeout(timer); return r;
+  }, function(e){ clearTimeout(timer); throw e; });
+}
+function beCheckHealth(){
+  var raw = $("backendUrl").value;
+  var base = beNormalize(raw);
+  if (base === ""){
+    be.base = ""; be.ffmpeg = null;
+    beSetStatus("unset", "Backend belum diatur — mode lokal XML saja, tanpa impor/render dari link");
+    return Promise.resolve(false);
+  }
+  if (base === null){
+    be.base = "";
+    beSetStatus("offline", "Backend URL tidak valid — periksa lagi alamatnya");
+    return Promise.resolve(false);
+  }
+  be.base = base;
+  beSetStatus("checking", "Memeriksa backend di " + base + " …");
+  return beFetch("/health", {}, 7000)
+    .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function(d){
+      be.ffmpeg = !!d.ffmpeg;
+      beSetStatus("online", "Backend online — " + (d.service || "am-render-service") +
+        (d.version ? " v" + d.version : "") +
+        (be.ffmpeg ? " · FFmpeg siap render" : " · FFmpeg TIDAK ada di backend (render akan gagal)"));
+      return true;
+    })
+    .catch(function(){
+      be.ffmpeg = null;
+      var mixed = location.protocol === "https:" && /^http:\/\//i.test(base);
+      beSetStatus("offline", "Backend offline / tidak terjangkau di " + base +
+        (mixed ? " — kemungkinan diblokir browser (halaman HTTPS, backend HTTP)" : ""));
+      return false;
+    });
+}
+var beDebounce = null;
+$("backendUrl").addEventListener("input", function(){
+  clearTimeout(beDebounce);
+  beDebounce = setTimeout(beCheckHealth, 700);
+});
+$("beCheckBtn").addEventListener("click", beCheckHealth);
+/* Backend terisi default alamat tunnel panel yang sedang hidup supaya
+   langsung bisa dicoba. Parameter ?backend=<url> di alamat halaman
+   menimpa default itu (URL tunnel berubah tiap server restart).
+   Status dicek otomatis begitu halaman dibuka. */
+var BE_DEFAULT_URL = "https://sleeping-increased-apart-developer.trycloudflare.com";
+(function beInit(){
+  var fromQuery = null;
+  try { fromQuery = new URLSearchParams(location.search).get("backend"); } catch(e){}
+  if (fromQuery && fromQuery.trim()) $("backendUrl").value = fromQuery.trim();
+  else if (!$("backendUrl").value.trim()) $("backendUrl").value = BE_DEFAULT_URL;
+  beCheckHealth();
+})();
+
+function beGuard(statusId){
+  if (!be.base){
+    setStatus(statusId, "Backend URL masih kosong — mode lokal XML saja. Isi alamat AM Render Service kamu dulu; tanpa backend, link preset hanya diperiksa formatnya dan file-nya dibuka di aplikasi Alight Motion.", "err");
+    return false;
+  }
+  if (be.state !== "online"){
+    setStatus(statusId, "Backend belum terbukti online (status terakhir dari /health: " + be.state + "). Cek status backend dulu.", "err");
+    return false;
+  }
+  return true;
+}
+function fmtBytes(n){
+  if (!n && n !== 0) return "—";
+  if (n >= 1048576) return (n / 1048576).toFixed(2).replace(/\.?0+$/, "") + " MB";
+  if (n >= 1024) return Math.round(n / 1024) + " KB";
+  return n + " B";
+}
+function fmtSec(s){
+  if (s === null || s === undefined || !isFinite(s)) return "—";
+  s = Math.max(0, Math.round(s));
+  return s >= 60 ? Math.floor(s / 60) + "m " + (s % 60) + " dtk" : s + " dtk";
+}
+function fxShort(id){ return String(id || "").replace(/^com\.alightcreative\.(effects\.)?/, ""); }
+
+
+/* ---------- sumber .xml di alur utama ----------
+   Link share tetap di-Resolve backend seperti sebelumnya. File .xml
+   dibaca lokal untuk Resolve, lalu dikirim sebagai field multipart
+   "xml" ke /render backend panel (kontrak backend yang sudah ada). */
+var mainXmlFile = null;
+function clearMainXml(clearInput){
+  mainXmlFile = null;
+  if (clearInput !== false) $("mainXmlInput").value = "";
+  $("xmlSourceInfo").classList.add("hidden");
+  $("xmlSourceInfo").innerHTML = "";
+  $("mainXmlClear").classList.add("hidden");
+}
+function readMainXml(file, onOk, onErr){
+  var reader = new FileReader();
+  reader.onload = function(){
+    try {
+      var parsed = parsePreset(String(reader.result), file.name);
+      var m = parsed.meta;
+      $("xmlSourceInfo").innerHTML = "<b>File .xml siap:</b> " + esc(file.name) +
+        " — “" + esc(m.title) + "” · " +
+        (m.width && m.height ? m.width + "×" + m.height : "kanvas —") + " · " +
+        (m.fps ? m.fps + " fps" : "fps —") + " · " + fmtDur(m.totalTime) + " · " +
+        parsed.layers.length + " layer · " + parsed.effects.length + " jenis efek." +
+        "<br>Tekan Resolve untuk memeriksa, lalu Render / Export lewat panel di bawah.";
+      $("xmlSourceInfo").classList.remove("hidden");
+      $("mainXmlClear").classList.remove("hidden");
+      if (onOk) onOk(parsed);
+    } catch(e){
+      clearMainXml(true);
+      setStatus("resolveStatus", "File .xml tidak terbaca: " + e.message, "err");
+      if (onErr) onErr(e);
+    }
+  };
+  reader.onerror = function(){
+    clearMainXml(true);
+    setStatus("resolveStatus", "File .xml tidak bisa dibaca.", "err");
+    if (onErr) onErr(new Error("read"));
+  };
+  reader.readAsText(file);
+}
+$("mainXmlInput").addEventListener("change", function(){
+  var file = this.files && this.files[0];
+  if (!file) return;
+  if (!/\.xml$/i.test(file.name)){
+    clearMainXml(true);
+    setStatus("resolveStatus", "File sumber harus .xml proyek Alight Motion.", "err");
+    return;
+  }
+  mainXmlFile = file;
+  $("resolveUrl").value = "";
+  $("resolveResult").classList.add("hidden");
+  $("slotUploadWrap").classList.add("hidden");
+  readMainXml(file, function(parsed){
+    setStatus("resolveStatus", "File .xml “" + parsed.meta.title +
+      "” terbaca. Tekan Resolve untuk memeriksa, lalu Render / Export lewat panel.", "ok");
+  });
+});
+$("mainXmlClear").addEventListener("click", function(){
+  clearMainXml(true);
+  setStatus("resolveStatus", "File .xml dihapus — tempel link preset atau unggah .xml lain.", "info");
+});
+$("resolveUrl").addEventListener("input", function(){
+  if (this.value.trim() && mainXmlFile) clearMainXml(true);
+});
+
+/* ---------- resolve ---------- */
+$("resolveBtn").addEventListener("click", function(){
+  if (mainXmlFile){
+    $("resolveBtn").disabled = true;
+    setStatus("resolveStatus", "Membaca file .xml proyeknya…", "info");
+    readMainXml(mainXmlFile, function(parsed){
+      $("resolveBtn").disabled = false;
+      setStatus("resolveStatus", "File .xml terbaca: “" + parsed.meta.title + "”, " +
+        parsed.layers.length + " layer, durasi " + fmtDur(parsed.meta.totalTime) +
+        ". Sekarang Render / Export lewat panel di bawah (Backend URL harus online).", "ok");
+    }, function(){ $("resolveBtn").disabled = false; });
+    return;
+  }
+  if (!beGuard("resolveStatus")) return;
+  var url = $("resolveUrl").value.trim();
+  if (!url){ setStatus("resolveStatus", "Tempel dulu link preset 5MB-nya, atau unggah file .xml proyek.", "err"); return; }
+  $("resolveBtn").disabled = true;
+  setStatus("resolveStatus", "Backend mengunduh paket preset dan mem-parse XML-nya… (paket besar bisa agak lama)", "info");
+  beFetch("/resolve", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ shareUrl: url })
+  }, 180000)
+    .then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); })
+    .then(function(res){
+      $("resolveBtn").disabled = false;
+      if (!res.ok || res.d.ok === false){
+        setStatus("resolveStatus", "Resolve gagal: " + (res.d.error || "backend menolak link itu"), "err");
+        return;
+      }
+      be.resolvedUrl = url;
+      renderResolve(res.d);
+      setStatus("resolveStatus", "Paket preset terbaca beneran dari file proyeknya" +
+        (res.d.fromCache ? " (dari cache backend)" : "") + ".", "ok");
+      $("shareUrl").value = url; updateCaption();
+    })
+    .catch(function(e){
+      $("resolveBtn").disabled = false;
+      setStatus("resolveStatus", "Resolve gagal dihubungi: " + e.message, "err");
+    });
+});
+function renderResolve(d){
+  var s = d.scene || {}, c = d.counts || {};
+  $("resolveResult").classList.remove("hidden");
+  $("resolveTitle").textContent = s.title || "(tanpa judul)";
+  var layerTotal = (c.shapes || 0) + (c.texts || 0) + ((d.audio || []).length);
+  var stats = [
+    [(s.width || "—") + "×" + (s.height || "—"), "Kanvas"],
+    [(s.fps || "—") + " fps", "Frame rate"],
+    [fmtDur(s.totalTimeMs), "Durasi"],
+    [String(layerTotal), "Layer (shape+teks+audio)"],
+    [String(c.shapes || 0), "Shape"],
+    [String(c.texts || 0), "Layer teks"],
+    [String((d.audio || []).length), "Audio"],
+    [String(c.effects || 0), "Total efek"],
+    [String(c.keyframes || 0), "Keyframe"],
+    [fmtBytes(d.zipBytes), "Ukuran paket ZIP"]
+  ];
+  $("resolveStats").innerHTML = stats.map(function(st){
+    return '<div class="stat"><b>' + esc(st[0]) + '</b><span>' + esc(st[1]) + '</span></div>';
+  }).join("");
+
+  var media = d.media || [];
+  $("resolveMedia").innerHTML = media.length ? media.map(function(m){
+    var name = m.filename || m.uri || "(tanpa nama)";
+    return '<div class="list-row"><span class="tag ' + (m.presentInPackage ? "good" : "bad") + '">' +
+      (m.presentInPackage ? "ada di paket" : "tidak di paket") + '</span>' +
+      '<span class="grow mono">' + esc(name) + '</span>' +
+      '<span>' + esc(m.type || "") +
+      (m.width ? " · " + m.width + "×" + m.height : "") +
+      (m.durationMs ? " · " + fmtDur(m.durationMs) : "") +
+      (m.size ? " · " + fmtBytes(m.size) : "") + '</span></div>';
+  }).join("") : '<p class="hint">Tidak ada media terdaftar di XML proyek.</p>';
+
+  var slots = d.slots || [];
+  $("resolveSlots").innerHTML = slots.length ? slots.map(function(sl){
+    var ranges = (sl.ranges || []).map(function(r){
+      return fmtDur(r.startMs) + "–" + fmtDur(r.endMs);
+    }).join(", ");
+    return '<div class="list-row"><span class="tag mid">slot ' + sl.slot + '</span>' +
+      '<span class="grow"><b>' + esc(sl.label || "(tanpa label)") + '</b> · ' +
+      sl.count + ' layer · <span class="mono">' + esc(sl.ref || "") + '</span></span>' +
+      '<span>' + esc(ranges) + '</span></div>';
+  }).join("") : '<p class="hint">Tidak ada slot foto/video (shape media) di preset ini.</p>';
+
+  /* status musik per track audio dari /resolve (presentInPackage + note) */
+  var audioTracks = d.audio || [];
+  var missingTracks = audioTracks.filter(function(a){ return a.presentInPackage === false; });
+  $("resolveMusic").innerHTML = audioTracks.length ? audioTracks.map(function(a){
+    var name = a.label || a.name || a.filename || a.src || a.uri || "(track audio tanpa label)";
+    var range = (a.startTimeMs !== undefined || a.endTimeMs !== undefined) ?
+      fmtDur(a.startTimeMs) + "–" + fmtDur(a.endTimeMs) : "";
+    if (a.presentInPackage === true){
+      return '<div class="list-row music-row present">' +
+        '<span class="music-icon" aria-hidden="true">✓</span>' +
+        '<span class="tag good">ada di paket</span>' +
+        '<span class="grow"><b>' + esc(name) + '</b>' +
+        (a.note ? '<span class="music-note">' + esc(a.note) + '</span>' : '') +
+        '</span>' + (range ? '<span>' + esc(range) + '</span>' : '') + '</div>';
+    }
+    if (a.presentInPackage === false){
+      return '<div class="list-row music-row missing">' +
+        '<span class="music-icon" aria-hidden="true">!</span>' +
+        '<span class="tag mid">tidak di paket</span>' +
+        '<span class="grow"><b>' + esc(name) + '</b>' +
+        '<span class="music-warn">Musik tidak ikut dalam paket share — unggah file musiknya di form Render di bawah agar ikut ter-render.</span>' +
+        (a.note ? '<span class="music-note">' + esc(a.note) + '</span>' : '') +
+        '</span>' + (range ? '<span>' + esc(range) + '</span>' : '') + '</div>';
+    }
+    return '<div class="list-row music-row">' +
+      '<span class="tag">audio</span>' +
+      '<span class="grow"><b>' + esc(name) + '</b>' +
+      '<span class="music-note">Backend tidak melaporkan apakah track ini ada di paket.' +
+      (a.note ? ' ' + esc(a.note) : '') + '</span></span>' +
+      (range ? '<span>' + esc(range) + '</span>' : '') + '</div>';
+  }).join("") : '<p class="hint">Tidak ada track audio di preset ini.</p>';
+  $("resolveMusicNote").textContent = !audioTracks.length ? "" :
+    missingTracks.length ?
+      missingTracks.length + " track musik hilang dari paket share. Tanpa unggahan musik, render hanya memakai audio yang ada di paket (mis. audio video dasar) bila ada." :
+      "Semua track audio ada di paket — musiknya ikut ter-render tanpa unggahan tambahan.";
+
+  var at = [];
+  (d.texts || []).forEach(function(t){
+    at.push('<div class="list-row"><span class="tag">teks</span><span class="grow">“' +
+      esc(t.content || "") + '”</span><span>' + esc(t.font || "") +
+      (t.size ? " · " + t.size + "px" : "") + '</span></div>');
+  });
+  $("resolveAudioText").innerHTML = at.length ? at.join("") :
+    '<p class="hint">Tidak ada layer teks yang terbaca.</p>';
+
+  var effects = d.effects || [];
+  var okFx = effects.filter(function(e){ return e.supported === true; });
+  var noFx = effects.filter(function(e){ return e.supported !== true; });
+  function fxChip(e, cls){
+    return '<span class="fx ' + cls + '" title="' + esc(e.approx || "") + '">' +
+      esc(fxShort(e.id)) + " ×" + e.count + '</span>';
+  }
+  $("resolveFxOk").innerHTML = okFx.length ? okFx.map(function(e){ return fxChip(e, "ok"); }).join("") :
+    '<span class="hint">Tidak ada efek yang dikenali penuh.</span>';
+  $("resolveFxNo").innerHTML = noFx.length ? noFx.map(function(e){
+    return fxChip(e, e.supported === "partial" ? "" : "no");
+  }).join("") : '<span class="hint">Semua efek dikenali backend.</span>';
+  var sum = d.effectsSummary || {};
+  $("resolveFxNote").textContent = "Dari " + (c.effects || 0) + " efek: " +
+    (sum.recognized || 0) + " dikenali, " + (sum.partial || 0) +
+    " sebagian, " + (sum.unsupported || 0) +
+    " tidak dikenali. Efek yang tidak dikenali tidak akan muncul sama persis di render FFmpeg.";
+
+  $("resolveFiles").innerHTML = (d.files || []).map(function(f){
+    return '<div class="list-row"><span class="tag">' + esc(f.kind || "file") + '</span>' +
+      '<span class="grow mono">' + esc(f.name) + '</span><span>' + fmtBytes(f.size) + '</span></div>';
+  }).join("") || '<p class="hint">Daftar file paket kosong.</p>';
+
+  var fid = [].concat(d.fidelity || []);
+  var fb = $("resolveFidelity");
+  if (fid.length){
+    fb.innerHTML = fid.map(esc).join("<br>");
+    fb.classList.add("show");
+  } else fb.classList.remove("show");
+
+  /* slot replacement inputs (backend: slot_1..slot_5) */
+  var wrap = $("slotUploadWrap");
+  if (slots.length){
+    wrap.classList.remove("hidden");
+    $("slotUploads").innerHTML = slots.slice(0, 5).map(function(sl){
+      return '<div class="slot-file"><label for="slotFile' + sl.slot + '">Slot ' + sl.slot +
+        " — " + esc(sl.label || "") + '</label>' +
+        '<input type="file" id="slotFile' + sl.slot + '" accept="image/*,video/*"></div>';
+    }).join("") + (slots.length > 5 ?
+      '<p class="hint">Backend menerima pengganti untuk 5 slot pertama; preset ini punya ' +
+      slots.length + ' slot.</p>' : "");
+  } else wrap.classList.add("hidden");
+  $("resolveResult").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+/* ---------- render + job polling ---------- */
+function jobShow(state, percent, timeSec, etaSec){
+  $("jobBox").classList.remove("hidden");
+  var pct = Math.max(0, Math.min(100, Math.round(percent || 0)));
+  $("jobProgressFill").style.width = pct + "%";
+  $("jobProgressTrack").setAttribute("aria-valuenow", String(pct));
+  $("jobState").textContent = state || "—";
+  $("jobPercent").textContent = pct + "%";
+  $("jobTime").textContent = fmtSec(timeSec);
+  $("jobEta").textContent = (etaSec === null || etaSec === undefined) ? "—" : fmtSec(etaSec);
+}
+function jobStopPoll(){ if (be.pollTimer){ clearInterval(be.pollTimer); be.pollTimer = null; } }
+function jobPoll(id){
+  jobStopPoll();
+  function tick(){
+    beFetch("/job/" + encodeURIComponent(id), {}, 10000)
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var p = d.progress || {};
+        jobShow(d.status, p.percent, p.timeSec, p.etaSec);
+        if (d.status === "done"){
+          jobStopPoll();
+          $("renderBtn").disabled = false;
+          setStatus("renderStatus", "Render selesai. MP4-nya aproksimasi FFmpeg, bukan 1:1 Alight Motion.", "ok");
+          renderJobResult(id, d.result || {});
+        } else if (d.status === "error"){
+          jobStopPoll();
+          $("renderBtn").disabled = false;
+          setStatus("renderStatus", "Render gagal: " + (d.error || "backend melaporkan error"), "err");
+        }
+      })
+      .catch(function(){ /* polling berikutnya mencoba lagi */ });
+  }
+  tick();
+  be.pollTimer = setInterval(tick, 1500);
+}
+function renderJobResult(id, r){
+  $("jobResult").classList.remove("hidden");
+  var stats = [
+    [(r.width || "—") + "×" + (r.height || "—"), "Resolusi hasil"],
+    [fmtSec(r.durationSec), "Durasi"],
+    [fmtBytes(r.bytes), "Ukuran MP4"],
+    [(r.fps || "—") + " fps", "FPS hasil"],
+    [r.videoCodec || "—", "Codec video"],
+    [r.hasAudio ? (r.audioCodec || "ada") : "tanpa audio", "Audio"]
+  ];
+  $("jobStats").innerHTML = stats.map(function(st){
+    return '<div class="stat"><b>' + esc(st[0]) + '</b><span>' + esc(st[1]) + '</span></div>';
+  }).join("");
+  /* sumber musik hasil render (audioSource) + track yang hilang */
+  var src = String(r.audioSource || "");
+  var srcLabel, srcDetail = src;
+  if (/unggahan/i.test(src)) srcLabel = "Musik: file unggahan";
+  else if (/video dasar/i.test(src)) srcLabel = "Musik: audio video dasar";
+  else if (/tidak ada/i.test(src)) srcLabel = "Tanpa audio";
+  else if (src) srcLabel = "Musik: " + src;
+  else if (r.hasAudio){ srcLabel = "Musik: ada di MP4"; srcDetail = "Backend tidak melaporkan sumber audionya."; }
+  else { srcLabel = "Tanpa audio"; srcDetail = "MP4 hasil render tidak berisi track audio."; }
+  var hasSrcAudio = srcLabel !== "Tanpa audio";
+  $("jobAudioBox").className = "audio-source-box " + (hasSrcAudio ? "has-audio" : "no-audio");
+  $("jobAudioSource").textContent = srcLabel;
+  $("jobAudioDetail").textContent =
+    (srcDetail && srcDetail !== srcLabel.replace(/^Musik: /, "") ? srcDetail : "") +
+    (r.hasAudio && r.audioCodec ? (srcDetail ? " · " : "") + "codec " + r.audioCodec : "");
+  var missing = r.missingAudioTracks || [];
+  var missBox = $("jobMissingAudio");
+  if (missing.length){
+    missBox.innerHTML = "<b>Track musik yang hilang dari paket share:</b><ul>" +
+      missing.map(function(m){
+        var label = (typeof m === "string") ? m :
+          (m.label || m.name || m.filename || m.src || m.uri || JSON.stringify(m));
+        var note = (m && typeof m === "object" && m.note) ? " — " + m.note : "";
+        return "<li>" + esc(label + note) + "</li>";
+      }).join("") + "</ul>" +
+      '<span class="music-note">Track di atas tidak ikut ter-render dari paketnya; unggah file musiknya lalu render ulang bila ingin musik itu yang terdengar.</span>';
+    missBox.classList.remove("hidden");
+  } else {
+    missBox.innerHTML = "";
+    missBox.classList.add("hidden");
+  }
+  $("jobApplied").innerHTML = (r.appliedApprox || []).map(function(a){
+    return '<div class="list-row"><span class="grow">' + esc(a) + '</span></div>';
+  }).join("") || '<p class="hint">Backend tidak melaporkan aproksimasi.</p>';
+  $("jobNotRepro").innerHTML = (r.notReproduced || []).length ?
+    r.notReproduced.map(function(n){ return '<span class="fx no">' + esc(fxShort(n)) + '</span>'; }).join("") :
+    '<span class="hint">Tidak ada efek yang dilaporkan hilang.</span>';
+  $("jobDownloadBtn").href = be.base + "/job/" + encodeURIComponent(id) + "/download";
+  loadFrame();
+}
+function loadFrame(){
+  if (!be.jobId || !be.base) return;
+  var t = Math.max(0, Number($("frameT").value) || 0);
+  $("jobFrameImg").src = be.base + "/job/" + encodeURIComponent(be.jobId) +
+    "/frame?t=" + encodeURIComponent(t) + "&_=" + Date.now();
+}
+$("frameBtn").addEventListener("click", loadFrame);
+
+$("renderAudioFile").addEventListener("change", function(){
+  var f = this.files && this.files[0];
+  if (!f) return;
+  if (!/\.(mp3|m4a|wav|aac|ogg)$/i.test(f.name)){
+    this.value = "";
+    setStatus("renderStatus", "File musik harus MP3, M4A, WAV, AAC, atau OGG.", "err");
+    return;
+  }
+  setStatus("renderStatus", "Musik siap: " + f.name + " (" + fmtBytes(f.size) +
+    "). Musik ini menggantikan audio video dasar saat render.", "ok");
+});
+
+$("renderBtn").addEventListener("click", function(){
+  if (!beGuard("renderStatus")) return;
+  var url = $("resolveUrl").value.trim();
+  if (!url && !mainXmlFile){ setStatus("renderStatus", "Tempel link preset 5MB atau unggah file .xml dulu (Sumber preset di atas).", "err"); return; }
+  if (be.ffmpeg === false){
+    setStatus("renderStatus", "Backend online tapi FFmpeg tidak ada di sana — render akan gagal. Pasang ffmpeg di backend dulu.", "err");
+    return;
+  }
+  var quality = $("renderQuality").value;
+  var fps = $("renderFps").value;
+  var slotFiles = [];
+  for (var i = 1; i <= 5; i++){
+    var inp = $("slotFile" + i);
+    if (inp && inp.files && inp.files[0]) slotFiles.push({ n: i, file: inp.files[0] });
+  }
+  var audioInp = $("renderAudioFile");
+  var audioFile = (audioInp && !audioInp.disabled && audioInp.files && audioInp.files[0]) ?
+    audioInp.files[0] : null;
+  var audioUrl = $("renderAudioUrl").disabled ? "" : $("renderAudioUrl").value.trim();
+  if (!audioFile && audioUrl){
+    var parsedAudioUrl = null;
+    try { parsedAudioUrl = new URL(audioUrl); } catch(e){ parsedAudioUrl = null; }
+    if (!parsedAudioUrl || !/^https?:$/.test(parsedAudioUrl.protocol)){
+      setStatus("renderStatus", "URL musik tidak valid — pakai alamat http/https langsung ke file musiknya, atau kosongkan.", "err");
+      return;
+    }
+  }
+  $("renderBtn").disabled = true;
+  $("jobResult").classList.add("hidden");
+  jobShow("mengirim job…", 0, 0, null);
+  setStatus("renderStatus", "Mengirim job render " + quality + " ke backend panel" +
+    (mainXmlFile ? " dari file .xml “" + mainXmlFile.name + "”" : "") +
+    (audioFile ? " dengan musik unggahan “" + audioFile.name + "”" :
+     audioUrl ? " dengan musik dari URL" : "") + "…", "info");
+  var req;
+  if (slotFiles.length || audioFile || mainXmlFile){
+    var fd = new FormData();
+    if (mainXmlFile) fd.append("xml", mainXmlFile);
+    else fd.append("shareUrl", url);
+    fd.append("quality", quality);
+    if (fps) fd.append("fps", fps);
+    slotFiles.forEach(function(sf){ fd.append("slot_" + sf.n, sf.file); });
+    if (audioFile) fd.append("audio", audioFile);
+    else if (audioUrl) fd.append("audioUrl", audioUrl);
+    req = beFetch("/render", { method: "POST", body: fd }, 180000);
+  } else {
+    var payload = { shareUrl: url, quality: quality };
+    if (fps) payload.fps = Number(fps);
+    if (audioUrl) payload.audioUrl = audioUrl;
+    req = beFetch("/render", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }, 120000);
+  }
+  req.then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); })
+    .then(function(res){
+      if (!res.ok || !res.d.id){
+        $("renderBtn").disabled = false;
+        jobShow("gagal", 0, 0, null);
+        setStatus("renderStatus", "Job ditolak backend: " + (res.d.error || "tidak ada id job"), "err");
+        return;
+      }
+      be.jobId = res.d.id;
+      setStatus("renderStatus", "Job " + res.d.id + " diterima backend. Progres di bawah ini nyata dari backend.", "info");
+      jobPoll(res.d.id);
+    })
+    .catch(function(e){
+      $("renderBtn").disabled = false;
+      jobShow("gagal", 0, 0, null);
+      setStatus("renderStatus", "Gagal mengirim job: " + e.message, "err");
+    });
+});
+</script>
+
+<script>
+"use strict";
+/* Satu tombol untuk pencarian preset TikTok + lipatan alat lain. */
+(function(){
+  var btn = $("cariToggle"), panel = $("cari");
+  function setCari(open, scroll){
+    panel.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+    if (open && scroll) panel.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  window.closeCariPanel = function(){ setCari(false, false); };
+  btn.addEventListener("click", function(){ setCari(panel.hidden, true); });
+  window.openToolFold = function(id){
+    var el = $(id);
+    if (!el) return;
+    var d = el.closest ? el.closest("details") : null;
+    if (d) d.open = true;
+  };
+  function openFromHash(){
+    var id = (location.hash || "").slice(1);
+    if (id === "cari") setCari(true, false);
+    else if (id) window.openToolFold(id);
+  }
+  window.addEventListener("hashchange", openFromHash);
+  openFromHash();
+})();
 </script>
 </body>
 </html>
