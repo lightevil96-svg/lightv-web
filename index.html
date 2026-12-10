@@ -247,6 +247,7 @@
   <div id="bubbleGuard" class="bubble"><small>🛡️ PAK SATPAM</small><span id="bgText"></span></div>
   <div id="flash"></div>
   <div id="stamp">DITERIMA</div>
+  <div id="debugBox" style="position:absolute;left:12px;right:12px;bottom:64px;z-index:20;background:#000d;border:1.5px solid #ffd94d;border-radius:12px;padding:10px 12px;font-size:11px;line-height:1.5;word-break:break-all;display:none;max-height:300px;overflow:auto"></div>
   <div id="queueBar">Antrean: <b id="queueText">kosong — komentar alasanmu!</b></div>
 </div></div>
 <div id="setup">
@@ -468,16 +469,42 @@ async function handleChat(user, text, avatar) {
   const decision = await judgeAI(user, text);
   enqueue(user, text, avatar, decision);
 }
+let debugOn = false, tapCount = 0;
+$("title").addEventListener("click", () => {
+  if (++tapCount >= 3) { debugOn = !debugOn; tapCount = 0;
+    $("debugBox").style.display = debugOn ? "block" : "none";
+    if (debugOn) $("debugBox").textContent = "DEBUG: menunggu pesan Euler…"; }
+});
+function dbg(txt) {
+  if (!debugOn) return;
+  const b = $("debugBox");
+  b.textContent = (txt + "\n—\n" + b.textContent).slice(0, 1600);
+}
+function deepFind(obj, keys, depth) {
+  if (!obj || typeof obj !== "object" || depth > 4) return undefined;
+  for (const k of keys) if (typeof obj[k] === "string" && obj[k]) return obj[k];
+  for (const v of Object.values(obj)) {
+    const r = deepFind(v, keys, depth + 1);
+    if (r) return r;
+  }
+  return undefined;
+}
 function onWsMessage(raw) {
+  if (typeof raw !== "string") { dbg("PESAN BINER " + (raw.size || raw.byteLength || "?") + " byte"); return; }
+  dbg(raw.slice(0, 420));
   let m; try { m = JSON.parse(raw); } catch (e) { return; }
   if (Array.isArray(m)) { m.forEach(x => onWsMessage(JSON.stringify(x))); return; }
   if (m && Array.isArray(m.events)) { m.events.forEach(x => onWsMessage(JSON.stringify(x))); return; }
-  const type = String(m.type || m.event || m.name || "");
-  const d = m.data || m;
-  const isChat = /chat/i.test(type) || (d && typeof d.comment === "string");
-  if (!isChat || !d) return;
-  const u = d.user || d.userInfo || {};
-  handleChat(u.uniqueId || u.unique_id || d.uniqueId || u.nickname, d.comment, pickAvatar(u));
+  if (m && Array.isArray(m.messages)) { m.messages.forEach(x => onWsMessage(JSON.stringify(x))); return; }
+  const type = String(m.type || m.event || m.name || m.method || "");
+  const d = m.data || m.payload || m;
+  const comment = (d && (d.comment || d.content)) || deepFind(d, ["comment"], 0);
+  const isChat = /chat/i.test(type) || typeof comment === "string";
+  if (!isChat || !comment) return;
+  const u = (d && (d.user || d.userInfo || d.sender)) || {};
+  const user = u.uniqueId || u.unique_id || u.displayId || u.nickname || u.nickName
+            || deepFind(d, ["uniqueId", "unique_id", "displayId"], 0) || "penonton";
+  handleChat(user, comment, pickAvatar(u));
 }
 function connectEuler() {
   const url = "wss://ws.eulerstream.com?uniqueId=" + encodeURIComponent(cfg.user)
