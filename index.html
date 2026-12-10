@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Satpam Kota — Studio HP</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1020">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
   body { background: #0b1020; color: #fff; overflow: hidden; }
@@ -486,6 +491,13 @@ function connectEuler() {
   };
   ws.onerror = () => { try { ws.close(); } catch (e) {} };
 }
+let setupFullscreen = false;
+$("setup").addEventListener("pointerdown", () => {
+  if (!setupFullscreen && document.documentElement.requestFullscreen) {
+    setupFullscreen = true;
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+}, { once: false });
 $("startBtn").onclick = () => {
   cfg = { user: $("cfgUser").value.trim().replace(/^@/, ""),
           euler: $("cfgEuler").value.trim(),
