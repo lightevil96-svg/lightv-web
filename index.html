@@ -2144,37 +2144,45 @@ function renderResolve(d){
     fb.classList.add("show");
   } else fb.classList.remove("show");
 
-  /* slot replacement inputs (backend: slot_1..slot_5) */
+  /* input pengganti dinamis: satu per slot hasil Resolve (slot 1..N),
+     masing-masing dikirim sebagai field multipart slot_N saat Render */
   var wrap = $("slotUploadWrap");
   if (slots.length){
     wrap.classList.remove("hidden");
-    $("slotUploads").innerHTML = slots.slice(0, 5).map(function(sl){
-      return '<div class="slot-file"><label for="slotFile' + sl.slot + '">Slot ' + sl.slot +
-        " — " + esc(sl.label || "") + '</label>' +
-        '<input type="file" id="slotFile' + sl.slot + '" accept="image/*,video/*"></div>';
-    }).join("") + (slots.length > 5 ?
-      '<p class="hint">Pengganti hanya untuk 5 slot pertama.</p>' : "");
-    slots.slice(0, 5).forEach(function(sl){
-      var inp = $("slotFile" + sl.slot);
+    $("slotUploads").innerHTML = slots.map(function(sl, idx){
+      var n = sl.slot || (idx + 1);
+      var origName = String(sl.label || sl.filename || sl.fileName || sl.name || "").trim();
+      var label = origName ? "Slot " + n + " — " + esc(origName)
+                           : "Slot " + n + " — kosong";
+      return '<div class="slot-file"><label for="slotFile' + n + '">' + label + '</label>' +
+        '<input type="file" id="slotFile' + n + '" name="slot_' + n +
+        '" accept="image/*,video/*"></div>';
+    }).join("");
+    slots.forEach(function(sl, idx){
+      var n = sl.slot || (idx + 1);
+      var inp = $("slotFile" + n);
       if (!inp) return;
       inp.addEventListener("change", function(){
         var f = inp.files && inp.files[0];
-        if (slotThumbs[sl.slot]){
-          try { URL.revokeObjectURL(slotThumbs[sl.slot].url); } catch(e){}
-          delete slotThumbs[sl.slot];
+        if (slotThumbs[n]){
+          try { URL.revokeObjectURL(slotThumbs[n].url); } catch(e){}
+          delete slotThumbs[n];
         }
         if (f){
-          slotThumbs[sl.slot] = {
+          slotThumbs[n] = {
             url: URL.createObjectURL(f), name: f.name,
             isVideo: /^video\//.test(f.type || "") ||
                      /\.(mp4|mov|webm)$/i.test(f.name)
           };
-          toast("Slot " + sl.slot + " terpasang — lihat di deretan gambar.");
+          toast("Slot " + n + " terpasang — lihat di deretan gambar.");
         }
         renderCarousel();
       });
     });
-  } else wrap.classList.add("hidden");
+  } else {
+    $("slotUploads").innerHTML = "";
+    wrap.classList.add("hidden");
+  }
   /* kartu ringkas + karosel foto langsung terlihat, bukan daftar panjang */
   $("resolveResult").scrollIntoView({behavior: "instant", block: "start"});
 }
@@ -2298,10 +2306,15 @@ $("renderBtn").addEventListener("click", function(){
   var quality = $("renderQuality").value;
   var fps = $("renderFps").value;
   var slotFiles = [];
-  for (var i = 1; i <= 5; i++){
-    var inp = $("slotFile" + i);
-    if (inp && inp.files && inp.files[0]) slotFiles.push({ n: i, file: inp.files[0] });
-  }
+  Array.prototype.forEach.call(
+    document.querySelectorAll("#slotUploads input[type=file]"),
+    function(inp){
+      var m = /^slot_(\d+)$/.exec(inp.name || "") ||
+              /^slotFile(\d+)$/.exec(inp.id || "");
+      var n = m ? Number(m[1]) : 0;
+      if (n && inp.files && inp.files[0]) slotFiles.push({ n: n, file: inp.files[0] });
+    });
+  slotFiles.sort(function(a, b){ return a.n - b.n; });
   var audioInp = $("renderAudioFile");
   var audioFile = (!musicHidden && audioInp && !audioInp.disabled &&
     audioInp.files && audioInp.files[0]) ? audioInp.files[0] : null;
