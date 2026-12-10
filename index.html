@@ -618,7 +618,10 @@ function enqueue(user, text, avatar, decision) {
   if (busy) { queue.push(item); renderQueue(); } else process(item);
 }
 function fitStage() {
-  const s = Math.min(innerWidth / 960, innerHeight / 540);
+  const cover = innerWidth > innerHeight;
+  const s = cover ? Math.max(innerWidth / 960, innerHeight / 540)
+                  : Math.min(innerWidth / 960, innerHeight / 540);
+  $("stage").style.transformOrigin = "center center";
   $("stage").style.transform = `scale(${s})`;
 }
 addEventListener("resize", fitStage);
