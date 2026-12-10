@@ -301,7 +301,15 @@
     <input id="cfgEuler" type="password" placeholder="key dari eulerstream.com" autocomplete="off">
     <label>API KEY GEMINI (OTAK AI SATPAM, BOLEH KOSONG)</label>
     <input id="cfgGemini" type="password" placeholder="key dari aistudio.google.com" autocomplete="off">
-    <label>SUARA SATPAM</label>
+    <label>SUARA AI SATPAM (COWOK, PAKAI KEY GEMINI)</label>
+    <select id="cfgAiVoice" style="width:100%;background:#0b1020cc;border:1.5px solid #ffffff30;color:#fff;border-radius:12px;padding:13px 14px;font-size:15px">
+      <option value="Puck">Puck — cowok ceria (cepat)</option>
+      <option value="Charon">Charon — cowok berat berwibawa</option>
+      <option value="Fenrir">Fenrir — cowok garang</option>
+      <option value="Orus">Orus — cowok tegas</option>
+      <option value="">Mati — pakai suara browser saja</option>
+    </select>
+    <label>SUARA CADANGAN (BROWSER)</label>
     <select id="cfgVoice" style="width:100%;background:#0b1020cc;border:1.5px solid #ffffff30;color:#fff;border-radius:12px;padding:13px 14px;font-size:15px"></select>
     <button id="testVoice" style="width:100%;margin-top:10px;border:1.5px solid #ffffff40;cursor:pointer;border-radius:12px;padding:11px;background:transparent;color:#ffd94d;font-weight:800;font-size:15px">🔊 TES SUARA SATPAM</button>
     <button id="startBtn">▶ MULAI STUDIO</button>
@@ -414,16 +422,19 @@ async function process(item) {
   $("bvName").textContent = "@" + item.user;
   $("bvText").textContent = item.text;
   $("bubbleVisitor").classList.add("show"); V.classList.add("talking");
+  const decisionP = item.decision ? Promise.resolve(item.decision)
+                                  : judgeAI(item.user, item.text).then(d => d || judge(item.text));
+  const audioP = decisionP.then(d => (cfg.gemini && cfg.aiVoice) ? guardAudio(d.say) : null);
   await speak(item.text, "visitor");
   V.classList.remove("talking");
   await sleep(320);
   SND.drum();
-  const v = item.decision || judge(item.text);
+  const v = await decisionP;
   G.classList.add(v.ok ? "welcome" : "stop");
   if (!v.ok) G.classList.add("angry");
   $("bgText").textContent = v.say;
   $("bubbleGuard").classList.add("show"); G.classList.add("talking");
-  await speak(v.say, "guard");
+  await speakGuard(v.say, audioP);
   G.classList.remove("talking", "angry");
   const st = $("stamp"), fl = $("flash");
   st.textContent = v.ok ? "✅ DITERIMA" : "⛔ DITOLAK";
@@ -483,6 +494,7 @@ try { cfg = JSON.parse(localStorage.getItem("satpamCfg") || "{}"); } catch (e) {
 $("cfgUser").value = cfg.user || "lightvstore";
 $("cfgEuler").value = cfg.euler || "";
 $("cfgGemini").value = cfg.gemini || "";
+$("cfgAiVoice").value = cfg.aiVoice ?? "Puck";
 const PROFANITY = /(anjing|bangsat|kontol|memek|ngentot|jancok|asu|bajingan|tolol|goblok|idiot)/i;
 const lastSeen = {}; let ws = null, reconnectMs = 5000, started = false;
 async function judgeAI(user, text) {
@@ -519,8 +531,7 @@ async function handleChat(user, text, avatar) {
   if (lastSeen[user] && now - lastSeen[user] < 20000) return;
   if (queue.length >= 12) return;
   lastSeen[user] = now;
-  const decision = await judgeAI(user, text);
-  enqueue(user, text, avatar, decision);
+  enqueue(user, text, avatar, null);
 }
 let debugOn = false, tapCount = 0;
 $("title").addEventListener("click", () => {
@@ -596,12 +607,14 @@ function fillVoices() {
 }
 if ("speechSynthesis" in window) { fillVoices(); speechSynthesis.onvoiceschanged = fillVoices; }
 $("cfgVoice").onchange = e => { window.__cfgVoice = e.target.value; };
-$("testVoice").onclick = () => { window.__cfgVoice = $("cfgVoice").value;
-  speak("Halo, saya Pak Satpam penjaga gerbang kota. Komentar mau jadi apa, nanti saya yang putuskan!", "guard"); };
+$("testVoice").onclick = async () => { window.__cfgVoice = $("cfgVoice").value;
+  cfg.gemini = $("cfgGemini").value.trim(); cfg.aiVoice = $("cfgAiVoice").value;
+  const t = "Halo, saya Pak Satpam penjaga gerbang kota. Komentar mau jadi apa, nanti saya yang putuskan!";
+  if (cfg.gemini && cfg.aiVoice) await speakGuard(t); else speak(t, "guard"); };
 $("startBtn").onclick = () => {
   cfg = { user: $("cfgUser").value.trim().replace(/^@/, ""),
           euler: $("cfgEuler").value.trim(),
-          gemini: $("cfgGemini").value.trim(), voice: $("cfgVoice").value };
+          gemini: $("cfgGemini").value.trim(), voice: $("cfgVoice").value, aiVoice: $("cfgAiVoice").value };
   if (!cfg.user || !cfg.euler) {
     $("setupStatus").textContent = "Username TikTok dan API key Euler wajib diisi.";
     return;
