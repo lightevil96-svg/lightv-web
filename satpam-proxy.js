@@ -113,11 +113,11 @@ ws.accept();
 const d=new Date(),D=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],p2=n=>String(n).padStart(2,"0");
 const ts=`${D[d.getUTCDay()]} ${M[d.getUTCMonth()]} ${p2(d.getUTCDate())} ${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}:${p2(d.getUTCSeconds())} GMT+0000 (Coordinated Universal Time)`;
 ws.send(`X-Timestamp:${ts}\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n`
-+JSON.stringify({context:{synthesis:{audio:{metadataoptions:{sentenceBoundaryEnabled:"false",wordBoundaryEnabled:"false"},outputFormat:"audio-24khz-48kbitrate-mono-mp3"}}}})+"\r\n");
++JSON.stringify({context:{synthesis:{audio:{metadataoptions:{sentenceBoundaryEnabled:"true",wordBoundaryEnabled:"false"},outputFormat:"audio-24khz-48kbitrate-mono-mp3"}}}})+"\r\n");
 const esc=String(text).slice(0,500).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const ssml="<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'>"
 +`<voice name='id-ID-ArdiNeural'><prosody pitch='${pitch||"-12Hz"}' rate='-2%' volume='+0%'>${esc}</prosody></voice></speak>`;
-ws.send(`X-RequestId:${cid}\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:${ts}\r\nPath:ssml\r\n\r\n${ssml}`);
+ws.send(`X-RequestId:${crypto.randomUUID().replace(/-/g,"")}\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:${ts}Z\r\nPath:ssml\r\n\r\n${ssml}`);
 const chunks=[];const frames=[];
 await new Promise(resolve=>{const to=setTimeout(resolve,15000);
 ws.addEventListener("message",e=>{if(typeof e.data==="string"){frames.push(e.data.slice(0,300));if(e.data.includes("Path:turn.end")){clearTimeout(to);resolve();}}
