@@ -173,7 +173,7 @@
   #wrap { align-items: center; }
   #sun { top: 64px; left: 56px; width: 62px; height: 62px; }
   .c1 { top: 84px; } .c2 { top: 140px; } .c3 { top: 56px; }
-  #city { bottom: 208px; height: 150px; }
+  #city { bottom: 208px; height: 150px; left: 50%; right: auto; width: 1600px; transform: translateX(-50%); }
   #tower { height: 176px; width: 58px; } #spire { bottom: 176px; } #flag { bottom: 214px; }
   #wall { bottom: 152px; height: 72px; }
   .pillar { bottom: 142px; height: 152px; } #pillarL { left: calc(50% - 128px); } #pillarR { right: calc(50% - 128px); }
@@ -313,9 +313,9 @@
 const $ = id => document.getElementById(id);
 const bColors = ["#f4a261","#e9c46a","#90caf9","#a7c957","#ef8fb5","#8ecae6","#c3a6e8"];
 let bx = -6, bi = 0;
-while (bx < 960) {
+while (bx < 1600) {
   const w = 46 + Math.random()*38, h = 96 + Math.random()*104;
-  if (bx + w > 392 && bx < 568) { bx += w + 9; continue; }
+  if (bx + w > 712 && bx < 888) { bx += w + 9; continue; }
   const d = document.createElement("div"); d.className = "bld";
   d.style.cssText = `left:${bx}px;width:${w}px;height:${h}px;background:${bColors[bi++ % bColors.length]}`;
   $("city").appendChild(d); bx += w + 9;
@@ -547,7 +547,7 @@ function confetti() {
   const colors = ["#ffd94d","#ff4d6d","#4ade80","#60a5fa","#c084fc","#fb923c"];
   for (let i = 0; i < 42; i++) {
     const c = document.createElement("div"); c.className = "confetti";
-    c.style.left = (30 + Math.random()*900) + "px";
+    c.style.left = (30 + Math.random()*($("stage").clientWidth - 60)) + "px";
     c.style.top = (180 + Math.random()*90) + "px";
     c.style.background = colors[i % colors.length];
     c.style.animationDelay = (Math.random()*0.35) + "s";
@@ -571,7 +571,7 @@ async function process(item) {
   V.style.transition = "none"; V.style.left = "-160px"; V.style.bottom = "44px"; V.style.opacity = 0; V.style.transform = "";
   await sleep(60);
   V.style.transition = ""; V.style.opacity = 1; V.classList.add("walking");
-  V.style.left = "330px";
+  V.style.left = "calc(50% - 150px)";
   await sleep(1700); V.classList.remove("walking");
   $("bvName").textContent = "@" + item.user;
   $("bvText").textContent = item.text;
@@ -601,7 +601,7 @@ async function process(item) {
   $("nOk").textContent = nOk; $("nNo").textContent = nNo;
   await sleep(1050);
   V.classList.remove("celebrate"); V.classList.add("walking");
-  if (v.ok) { V.style.left = "418px"; V.style.bottom = "176px"; V.style.transform = "scale(.55)"; V.style.opacity = 0; }
+  if (v.ok) { V.style.left = "calc(50% - 62px)"; V.style.bottom = "176px"; V.style.transform = "scale(.55)"; V.style.opacity = 0; }
   else { SND.kick(); V.classList.add("kicked"); await sleep(480); V.classList.remove("kicked"); V.style.left = "-160px"; V.style.opacity = 0; }
   await sleep(1700);
   V.classList.remove("walking");
@@ -618,11 +618,18 @@ function enqueue(user, text, avatar, decision) {
   if (busy) { queue.push(item); renderQueue(); } else process(item);
 }
 function fitStage() {
-  const cover = innerWidth > innerHeight;
-  const s = cover ? Math.max(innerWidth / 960, innerHeight / 540)
-                  : Math.min(innerWidth / 960, innerHeight / 540);
-  $("stage").style.transformOrigin = "center center";
-  $("stage").style.transform = `scale(${s})`;
+  const st = $("stage");
+  if (innerWidth > innerHeight) {
+    const s = innerHeight / 540;
+    st.style.width = Math.max(960, Math.ceil(innerWidth / s)) + "px";
+    st.style.transformOrigin = "center center";
+    st.style.transform = `scale(${s})`;
+  } else {
+    st.style.width = "960px";
+    const s = Math.min(innerWidth / 960, innerHeight / 540);
+    st.style.transformOrigin = "center center";
+    st.style.transform = `scale(${s})`;
+  }
 }
 addEventListener("resize", fitStage);
 if (window.visualViewport) visualViewport.addEventListener("resize", fitStage);
