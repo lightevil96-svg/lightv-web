@@ -278,6 +278,11 @@ input:disabled{opacity:.55;cursor:not-allowed}
 .slot-empty-card{justify-self:start;display:inline-flex;align-items:center;min-height:42px;
   padding:9px 15px;border:1px dashed color-mix(in srgb,var(--yellow) 60%,transparent);
   background:var(--panel2);border-radius:12px;font-size:14px;font-weight:700;color:var(--ink)}
+/* slot yang fotonya ada di paket: kartu hijau solid, bukan "kosong" */
+.slot-present-card{border-style:solid;border-color:color-mix(in srgb,var(--good) 55%,transparent);
+  background:color-mix(in srgb,var(--good) 10%,var(--panel2))}
+.slot-file label .slot-note{display:block;font-weight:500;font-size:12px;
+  color:var(--muted);margin-top:3px;word-break:break-word}
 
 /* ---------- hasil Resolve ringkas ---------- */
 #resolveResult{scroll-margin-top:78px;margin-top:20px}
@@ -2063,13 +2068,8 @@ function renderResolve(d){
     var n = sl.slot || (idx + 1);
     if (slotIsEmpty(sl))
       return '<div class="slot-empty-card">Slot ' + n + ' — kosong</div>';
-    var ranges = (sl.ranges || []).map(function(r){
-      return fmtDur(r.startMs) + "–" + fmtDur(r.endMs);
-    }).join(", ");
-    return '<div class="list-row"><span class="tag mid">slot ' + n + '</span>' +
-      '<span class="grow"><b>' + esc(sl.label || "(tanpa label)") + '</b> · ' +
-      sl.count + ' layer · <span class="mono">' + esc(sl.ref || "") + '</span></span>' +
-      '<span>' + esc(ranges) + '</span></div>';
+    return '<div class="slot-empty-card slot-present-card">Slot ' + n +
+      ' — foto asli di paket</div>';
   }).join("") : '<p class="hint">Tidak ada slot foto/video di preset ini.</p>';
 
   /* status musik per track audio dari /resolve (presentInPackage + note) */
@@ -2151,9 +2151,21 @@ function renderResolve(d){
     wrap.classList.remove("hidden");
     $("slotUploads").innerHTML = slots.map(function(sl, idx){
       var n = sl.slot || (idx + 1);
-      var origName = String(sl.label || sl.filename || sl.fileName || sl.name || "").trim();
-      var label = origName ? "Slot " + n + " — " + esc(origName)
-                           : "Slot " + n + " — kosong";
+      var label;
+      if (!slotIsEmpty(sl)){
+        /* foto asli ada di paket: pengganti opsional, render memakai
+           foto asli bila tidak diunggah pengganti */
+        var note = String(sl.note || "").trim() ||
+          "Opsional — tanpa pengganti, render memakai foto asli di paket.";
+        var pkgFile = String(sl.packageFile || "").trim();
+        if (pkgFile && note.indexOf(pkgFile) === -1) note += " · " + pkgFile;
+        label = "Slot " + n + " — foto asli di paket" +
+          '<span class="slot-note">' + esc(note) + '</span>';
+      } else {
+        var origName = String(sl.label || sl.filename || sl.fileName || sl.name || "").trim();
+        label = origName ? "Slot " + n + " — " + esc(origName)
+                         : "Slot " + n + " — kosong";
+      }
       return '<div class="slot-file"><label for="slotFile' + n + '">' + label + '</label>' +
         '<input type="file" id="slotFile' + n + '" name="slot_' + n +
         '" accept="image/*,video/*"></div>';
