@@ -231,6 +231,14 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:30px 0 42px;colo
 .fx.no{border-color:color-mix(in srgb,var(--bad) 55%,transparent);opacity:.85}
 .frame-img{width:min(270px,70vw);aspect-ratio:9/16;object-fit:cover;border-radius:16px;
   border:1px solid var(--line);background:#000;display:block}
+/* preview video hasil render + strip cuplikan frame-nya */
+.job-preview{margin-top:6px}
+.job-preview video{width:min(560px,100%);max-height:min(72vh,640px);display:block;
+  background:#000;border:1px solid var(--line);border-radius:16px;object-fit:contain}
+.job-preview-error{margin:12px 0 0;font-size:14px;font-weight:700;color:var(--bad)}
+.job-preview .carousel-wrap{margin-top:16px}
+.job-preview .carousel-wrap .sub-h{margin:0 0 10px;font-size:15px}
+.result-strip .carousel-card img{aspect-ratio:var(--result-aspect,9/16)}
 .slot-file{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:center;margin-bottom:10px}
 @media(max-width:560px){ .slot-file{grid-template-columns:1fr} }
 .slot-file label{font-weight:700;font-size:13px;color:var(--muted)}
@@ -269,7 +277,7 @@ input:disabled{opacity:.55;cursor:not-allowed}
 .carousel-card img,.carousel-card video{width:132px;aspect-ratio:9/16;object-fit:cover;
   border-radius:14px;border:1px solid var(--line);background:#000;display:block}
 .carousel-card figcaption{font-size:12px;font-weight:700;color:var(--muted);margin-top:6px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  line-height:1.35;overflow-wrap:break-word}
 @media(max-width:560px){ .carousel-card{flex-basis:118px}
   .carousel-card img,.carousel-card video{width:118px} }
 .music-available{font-weight:700;color:var(--good);margin:16px 0 0;font-size:14px}
@@ -281,6 +289,10 @@ input:disabled{opacity:.55;cursor:not-allowed}
 /* slot yang fotonya ada di paket: kartu hijau solid, bukan "kosong" */
 .slot-present-card{border-style:solid;border-color:color-mix(in srgb,var(--good) 55%,transparent);
   background:color-mix(in srgb,var(--good) 10%,var(--panel2))}
+/* kartu slot dengan foto asli dari backend (field thumb) */
+.slot-thumb-card{gap:12px;padding:8px 14px 8px 8px}
+.slot-thumb{width:56px;height:56px;flex:none;object-fit:cover;border-radius:9px;
+  background:#000;display:block}
 .slot-file label .slot-note{display:block;font-weight:500;font-size:12px;
   color:var(--muted);margin-top:3px;word-break:break-word}
 
@@ -583,6 +595,16 @@ details.tool-fold section{padding:8px 0 22px}
         <div class="fx-chips" id="jobNotRepro"></div>
         <div class="export-row">
           <a class="btn primary" id="jobDownloadBtn" href="#" target="_blank" rel="noopener">Unduh MP4</a>
+          <a class="btn" id="jobOpenBtn" href="#" target="_blank" rel="noopener">Buka video di tab baru</a>
+        </div>
+        <div class="job-preview hidden" id="jobPreview">
+          <h3 class="sub-h">Preview hasil render</h3>
+          <video id="jobPreviewVideo" controls loop muted playsinline autoplay preload="metadata" aria-label="Video hasil render"></video>
+          <p class="job-preview-error hidden" id="jobPreviewError" role="alert">Video preview gagal dimuat — coba “Buka video di tab baru” atau Unduh MP4 di atas.</p>
+          <div class="carousel-wrap hidden" id="jobFrameStripWrap">
+            <h3 class="sub-h">Cuplikan hasil render — geser →</h3>
+            <div class="carousel result-strip" id="jobFrameStrip" aria-label="Cuplikan frame hasil render, geser ke samping"></div>
+          </div>
         </div>
         <h3 class="sub-h">Preview frame</h3>
         <img class="frame-img" id="jobFrameImg" alt="Frame hasil render dari backend">
@@ -1719,11 +1741,45 @@ window.__beOnline = false;
 /* Karosel gambar: cuplikan video dasar (preview.frames dari backend)
    + thumbnail foto pengganti pilihan pengguna, satu deretan geser. */
 var previewFrames = [];
+var resolvedSlots = [];
 var slotThumbs = {};
 var musicHidden = false;
 function fmtFrameTime(t){
   var n = Number(t);
   return isFinite(n) ? n.toFixed(1).replace(".", ",") + " dtk" : "";
+}
+/* Slot yang aktif di detik frame ini, dari slot.ranges (startMs–endMs)
+   hasil Resolve. Backend lama tanpa ranges: label slot tidak ditambah
+   (tidak dikarang). Ada ranges tapi tidak ada slot aktif = video dasar. */
+function slotLabelForFrame(t){
+  var ms = Number(t) * 1000;
+  if (!isFinite(ms)) return "";
+  var hasRanges = resolvedSlots.some(function(sl){
+    return sl && Array.isArray(sl.ranges) && sl.ranges.length;
+  });
+  if (!hasRanges) return "";
+  function activeAt(includeEnd){
+    var active = [];
+    resolvedSlots.forEach(function(sl, idx){
+      if (!sl || !Array.isArray(sl.ranges)) return;
+      var hit = sl.ranges.some(function(r){
+        if (!r) return false;
+        var start = Number(r.startMs), end = Number(r.endMs);
+        if (!isFinite(start) || !isFinite(end)) return false;
+        return includeEnd ? (ms >= start && ms <= end)
+                          : (ms >= start && ms < end);
+      });
+      var n = sl.slot || (idx + 1);
+      if (hit && active.indexOf(n) === -1) active.push(n);
+    });
+    return active;
+  }
+  /* rentang bersebelahan: detik tepat di batas masuk slot berikutnya;
+     detik tepat di akhir rentang terakhir tetap slot itu */
+  var active = activeAt(false);
+  if (!active.length) active = activeAt(true);
+  active.sort(function(a, b){ return Number(a) - Number(b); });
+  return active.length ? "Slot " + active.join(", ") : "video dasar";
 }
 function renderCarousel(){
   var wrap = $("previewCarouselWrap"), box = $("previewCarousel");
@@ -1732,9 +1788,13 @@ function renderCarousel(){
   previewFrames.forEach(function(f, i){
     if (!f || !f.dataUrl) return;
     var label = fmtFrameTime(f.t);
+    var slotLabel = label ? slotLabelForFrame(f.t) : "";
+    var caption = label ?
+      (slotLabel ? label + " · " + slotLabel : label) :
+      ("Cuplikan " + (i + 1));
     html += '<figure class="carousel-card"><img src="' + esc(f.dataUrl) +
-      '" alt="Cuplikan preset' + (label ? " detik " + esc(label) : "") + '">' +
-      '<figcaption>' + esc(label || ("Cuplikan " + (i + 1))) + '</figcaption></figure>';
+      '" alt="Cuplikan preset' + (label ? " " + esc(caption) : "") + '">' +
+      '<figcaption>' + esc(caption) + '</figcaption></figure>';
   });
   Object.keys(slotThumbs).map(Number).sort(function(a, b){ return a - b; })
     .forEach(function(n){
@@ -1931,7 +1991,7 @@ $("mainXmlInput").addEventListener("change", function(){
   }
   mainXmlFile = file;
   $("resolveUrl").value = "";
-  previewFrames = []; clearSlotThumbs(); renderCarousel();
+  previewFrames = []; resolvedSlots = []; clearSlotThumbs(); renderCarousel();
   setMusicAvailable(false);
   $("resolveResult").classList.add("hidden");
   $("slotUploadWrap").classList.add("hidden");
@@ -1995,6 +2055,7 @@ function renderResolve(d){
      preview.frames -> karosel hanya berisi foto pengganti pilihanmu */
   previewFrames = (d.preview && Array.isArray(d.preview.frames)) ?
     d.preview.frames.filter(function(f){ return f && f.dataUrl; }) : [];
+  resolvedSlots = Array.isArray(d.slots) ? d.slots : [];
   clearSlotThumbs();
   renderCarousel();
   /* suara preset tersedia -> sembunyikan blok tambah musik */
@@ -2066,10 +2127,19 @@ function renderResolve(d){
   }
   $("resolveSlots").innerHTML = slots.length ? slots.map(function(sl, idx){
     var n = sl.slot || (idx + 1);
-    if (slotIsEmpty(sl))
-      return '<div class="slot-empty-card">Slot ' + n + ' — kosong</div>';
-    return '<div class="slot-empty-card slot-present-card">Slot ' + n +
-      ' — foto asli di paket</div>';
+    var empty = slotIsEmpty(sl);
+    /* foto asli slot dari backend (thumb = data URL JPEG): tampilkan
+       di kartu supaya jelas slot mana yang mau diganti */
+    var thumb = (typeof sl.thumb === "string" && sl.thumb.trim()) ?
+      sl.thumb.trim() : "";
+    var img = thumb ?
+      '<img class="slot-thumb" src="' + esc(thumb) +
+        '" alt="Foto asli slot ' + esc(n) + '">' : "";
+    return '<div class="slot-empty-card' +
+      (empty ? "" : " slot-present-card") +
+      (thumb ? " slot-thumb-card" : "") + '">' + img +
+      '<span>Slot ' + esc(n) + ' — ' +
+      (empty ? "kosong" : "foto asli di paket") + '</span></div>';
   }).join("") : '<p class="hint">Tidak ada slot foto/video di preset ini.</p>';
 
   /* status musik per track audio dari /resolve (presentInPackage + note) */
@@ -2235,6 +2305,76 @@ function jobPoll(id){
   tick();
   be.pollTimer = setInterval(tick, 1500);
 }
+/* Preview setelah render: pemutar video dari URL unduh backend +
+   strip cuplikan frame /job/:id/frame?t= di 15/40/65/90% durasi. */
+var jobPreviewJobId = null;
+function resetJobPreview(){
+  jobPreviewJobId = null;
+  var wrap = $("jobPreview"), video = $("jobPreviewVideo");
+  if (wrap) wrap.classList.add("hidden");
+  if (video){
+    try { video.pause(); } catch(e){}
+    video.removeAttribute("src");
+    try { video.load(); } catch(e){}
+  }
+  var err = $("jobPreviewError");
+  if (err) err.classList.add("hidden");
+  var strip = $("jobFrameStrip");
+  if (strip) strip.innerHTML = "";
+  var stripWrap = $("jobFrameStripWrap");
+  if (stripWrap) stripWrap.classList.add("hidden");
+}
+function buildJobFrameStrip(id, durationSec){
+  var dur = Number(durationSec);
+  var wrap = $("jobFrameStripWrap"), box = $("jobFrameStrip");
+  if (!wrap || !box) return;
+  if (!isFinite(dur) || dur <= 0){
+    box.innerHTML = "";
+    wrap.classList.add("hidden");
+    return;
+  }
+  box.innerHTML = [0.15, 0.40, 0.65, 0.90].map(function(pct){
+    var t = Math.round(dur * pct * 100) / 100;
+    var label = fmtFrameTime(t);
+    return '<figure class="carousel-card"><img src="' +
+      esc(be.base + "/job/" + encodeURIComponent(id) +
+        "/frame?t=" + encodeURIComponent(t)) +
+      '" alt="Cuplikan hasil render ' + esc(label) + '" loading="lazy">' +
+      '<figcaption>' + esc(label) + '</figcaption></figure>';
+  }).join("");
+  wrap.classList.remove("hidden");
+}
+function showJobPreview(id, r, downloadUrl){
+  jobPreviewJobId = id;
+  var wrap = $("jobPreview"), video = $("jobPreviewVideo"),
+      err = $("jobPreviewError");
+  if (!wrap || !video) return;
+  if (r && Number(r.width) > 0 && Number(r.height) > 0)
+    wrap.style.setProperty("--result-aspect",
+      Number(r.width) + "/" + Number(r.height));
+  else wrap.style.removeProperty("--result-aspect");
+  if (err) err.classList.add("hidden");
+  wrap.classList.remove("hidden");
+  video.muted = true;
+  video.src = downloadUrl;
+  buildJobFrameStrip(id, r && r.durationSec);
+  var p = null;
+  try { p = video.play(); } catch(e){}
+  if (p && p.catch) p.catch(function(){ /* autoplay ditolak: kontrol tetap ada */ });
+}
+$("jobPreviewVideo").addEventListener("error", function(){
+  if (!jobPreviewJobId) return;
+  $("jobPreviewError").classList.remove("hidden");
+});
+$("jobPreviewVideo").addEventListener("loadedmetadata", function(){
+  $("jobPreviewError").classList.add("hidden");
+  /* durasi hasil tidak dilaporkan backend: ambil dari video-nya */
+  if (jobPreviewJobId && !$("jobFrameStrip").children.length)
+    buildJobFrameStrip(jobPreviewJobId, this.duration);
+});
+$("jobPreviewVideo").addEventListener("canplay", function(){
+  $("jobPreviewError").classList.add("hidden");
+});
 function renderJobResult(id, r){
   $("jobResult").classList.remove("hidden");
   var stats = [
@@ -2285,7 +2425,10 @@ function renderJobResult(id, r){
   $("jobNotRepro").innerHTML = (r.notReproduced || []).length ?
     r.notReproduced.map(function(n){ return '<span class="fx no">' + esc(fxShort(n)) + '</span>'; }).join("") :
     '<span class="hint">Tidak ada efek yang dilaporkan hilang.</span>';
-  $("jobDownloadBtn").href = be.base + "/job/" + encodeURIComponent(id) + "/download";
+  var downloadUrl = be.base + "/job/" + encodeURIComponent(id) + "/download";
+  $("jobDownloadBtn").href = downloadUrl;
+  $("jobOpenBtn").href = downloadUrl;
+  showJobPreview(id, r, downloadUrl);
   loadFrame();
 }
 function loadFrame(){
@@ -2342,6 +2485,7 @@ $("renderBtn").addEventListener("click", function(){
   }
   $("renderBtn").disabled = true;
   $("jobResult").classList.add("hidden");
+  resetJobPreview();
   jobShow("mengirim job…", 0, 0, null);
   setStatus("renderStatus", "Mengirim job render " + quality + " ke backend panel" +
     (mainXmlFile ? " dari file .xml “" + mainXmlFile.name + "”" : "") +
