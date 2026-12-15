@@ -1,15 +1,15 @@
 {
- "updated_wib": "15 Dec 2026 09:14",
+ "updated_wib": "15 Dec 2026 10:21",
  "project": "Aoi Mitsuki — 20 clip",
  "server": {
-  "state": "aktif",
-  "cpu": 0
+  "state": "tidak terbaca",
+  "cpu": "—"
  },
  "summary": {
   "final": 0,
-  "panel": 6,
+  "panel": 7,
   "render": 0,
-  "builder": 14,
+  "builder": 13,
   "total": 20
  },
  "clips": [
@@ -106,8 +106,8 @@
   {
    "id": "aoi-10",
    "title": "Akulah sang penguasa",
-   "stage": "builder",
-   "render_pct": 0,
+   "stage": "panel",
+   "render_pct": 100,
    "version": 3,
    "r1": "5.25",
    "r2": "7.58",
