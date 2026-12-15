@@ -1,15 +1,15 @@
 {
- "updated_wib": "15 Dec 2026 12:33",
+ "updated_wib": "15 Dec 2026 13:34",
  "project": "Aoi Mitsuki — 20 clip",
  "server": {
-  "state": "memulai (data terakhir)",
+  "state": "memulai",
   "cpu": 0
  },
  "summary": {
   "final": 0,
-  "panel": 9,
+  "panel": 10,
   "render": 0,
-  "builder": 11,
+  "builder": 10,
   "total": 20
  },
  "clips": [
@@ -66,8 +66,8 @@
   {
    "id": "aoi-06",
    "title": "Nyangkut di pintu, teriak",
-   "stage": "builder",
-   "render_pct": 0,
+   "stage": "panel",
+   "render_pct": 100,
    "version": 3,
    "r1": "6.17",
    "r2": "7.00",
