@@ -1,15 +1,15 @@
 {
- "updated_wib": "15 Dec 2026 10:21",
+ "updated_wib": "15 Dec 2026 10:40",
  "project": "Aoi Mitsuki — 20 clip",
  "server": {
-  "state": "tidak terbaca",
-  "cpu": "—"
+  "state": "memulai",
+  "cpu": 0
  },
  "summary": {
   "final": 0,
-  "panel": 7,
+  "panel": 8,
   "render": 0,
-  "builder": 13,
+  "builder": 12,
   "total": 20
  },
  "clips": [
@@ -206,8 +206,8 @@
   {
    "id": "aoi-20",
    "title": "Skripsi vs tugas akhir",
-   "stage": "builder",
-   "render_pct": 0,
+   "stage": "panel",
+   "render_pct": 100,
    "version": 3,
    "r1": "7.83",
    "r2": "7.83",
