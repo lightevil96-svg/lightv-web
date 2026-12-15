@@ -1,0 +1,217 @@
+{
+ "updated_wib": "15 Dec 2026 09:14",
+ "project": "Aoi Mitsuki — 20 clip",
+ "server": {
+  "state": "aktif",
+  "cpu": 0
+ },
+ "summary": {
+  "final": 0,
+  "panel": 6,
+  "render": 0,
+  "builder": 14,
+  "total": 20
+ },
+ "clips": [
+  {
+   "id": "aoi-01",
+   "title": "Dikejar monster, menangis sambil teriak",
+   "stage": "panel",
+   "render_pct": 100,
+   "version": 3,
+   "r1": "6",
+   "r2": "7.17",
+   "r3": null
+  },
+  {
+   "id": "aoi-02",
+   "title": "Pengejaran berbalik, Bang Degoro",
+   "stage": "builder",
+   "render_pct": 0,
+   "version": 3,
+   "r1": "6.08",
+   "r2": "7.58",
+   "r3": null
+  },
+  {
+   "id": "aoi-03",
+   "title": "Panik buka pintu",
+   "stage": "builder",
+   "render_pct": 0,
+   "version": 3,
+   "r1": "6.25",
+   "r2": "7.42",
+   "r3": null
+  },
+  {
+   "id": "aoi-04",
+   "title": "Dimakan monster, hafal peta",
+   "stage": "builder",
+   "render_pct": 0,
+   "version": 3,
+   "r1": "5.67",
+   "r2": "7.08",
+   "r3": null
+  },
+  {
+   "id": "aoi-05",
+   "title": "Nenek sihir sejak negara api menyerang",
+   "stage": "builder",
+   "render_pct": 0,
+   "version": 3,
+   "r1": "6.33",
+   "r2": "7.42",
+   "r3": null
+  },
+  {
+   "id": "aoi-06",
+   "title": "Nyangkut di pintu, teriak",
+   "stage": "builder",
+   "render_pct": 0,
+   "version": 3,
+   "r1": "6.17",
+   "r2": "7.00",
+   "r3": null
+  },
+  {
+   "id": "aoi-07",
+   "title": "Jumpscare level 1",
+   "stage": "builder",
+   "render_pct": 0,
+   "version": 3,
+   "r1": "8",
+   "r2": "7.00",
+   "r3": null
+  },
+  {
+   "id": "aoi-08",
+   "title": "Mati di gelap, takut banget",
+   "stage": "panel",
+   "render_pct": 100,
+   "version": 3,
+   "r1": "6.08",
+   "r2": "6.08",
+   "r3": null
+  },
+  {
+   "id": "aoi-09",
+   "title": "Kamu yang gila — masuk level 3",
+   "stage": "builder",
+   "render_pct": 0,
+   "version": 3,
+   "r1": "5.67",
+   "r2": "6.83",
+   "r3": null
+  },
+  {
+   "id": "aoi-10",
+   "title": "Akulah sang penguasa",
+   "stage": "builder",
+   "render_pct": 0,
+   "version": 3,
+   "r1": "5.25",
+   "r2": "7.58",
+   "r3": null
+  },
+  {
+   "id": "aoi-11",
+   "title": "Rumah siapa ini? Kan kita maling",
+   "stage": "panel",
+   "render_pct": 100,
+   "version": 3,
+   "r1": "6.50",
+   "r2": "7.08",
+   "r3": null
+  },
+  {
+   "id": "aoi-12",
+   "title": "Zombie anak: Pak, diajarin tata krama",
+   "stage": "builder",
+   "render_pct": 0,
+   "version": 3,
+   "r1": "6.75",
+   "r2": "7.17",
+   "r3": null
+  },
+  {
+   "id": "aoi-13",
+   "title": "Granat — astagfirullahalazim",
+   "stage": "builder",
+   "render_pct": 0,
+   "version": 3,
+   "r1": "6.33",
+   "r2": "7.75",
+   "r3": null
+  },
+  {
+   "id": "aoi-14",
+   "title": "Bismillah lompat gagal",
+   "stage": "panel",
+   "render_pct": 100,
+   "version": 3,
+   "r1": "6.83",
+   "r2": "7.83",
+   "r3": null
+  },
+  {
+   "id": "aoi-15",
+   "title": "4 jam 23 menit baru dua ikan",
+   "stage": "panel",
+   "render_pct": 100,
+   "version": 3,
+   "r1": "6.67",
+   "r2": "7.33",
+   "r3": null
+  },
+  {
+   "id": "aoi-16",
+   "title": "Dikira adik: aku sudah kuliah!",
+   "stage": "builder",
+   "render_pct": 0,
+   "version": 3,
+   "r1": "7.00",
+   "r2": "8.00",
+   "r3": null
+  },
+  {
+   "id": "aoi-17",
+   "title": "Ikan terkutuk tidak bisa bergerak",
+   "stage": "panel",
+   "render_pct": 100,
+   "version": 3,
+   "r1": "6.83",
+   "r2": "8.08",
+   "r3": null
+  },
+  {
+   "id": "aoi-18",
+   "title": "Gempa beneran pas live",
+   "stage": "builder",
+   "render_pct": 0,
+   "version": 3,
+   "r1": "7.00",
+   "r2": "8.00",
+   "r3": null
+  },
+  {
+   "id": "aoi-19",
+   "title": "Ngebuild ulang Borobudur",
+   "stage": "builder",
+   "render_pct": 0,
+   "version": 3,
+   "r1": "6.50",
+   "r2": "8.00",
+   "r3": null
+  },
+  {
+   "id": "aoi-20",
+   "title": "Skripsi vs tugas akhir",
+   "stage": "builder",
+   "render_pct": 0,
+   "version": 3,
+   "r1": "7.83",
+   "r2": "7.83",
+   "r3": null
+  }
+ ]
+}
